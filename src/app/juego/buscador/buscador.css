@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  position: relative;
+}
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: #15121a;
+  color: var(--texto);
+  outline: none;
+}
+input:focus {
+  border-color: var(--acento);
+}
+.sugerencias {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  background: #241f2b;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 10;
+}
+.sugerencias li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+.sugerencias li.resaltado,
+.sugerencias li:hover {
+  background: #3a3243;
+}
+.sugerencias li.vacia {
+  justify-content: center;
+  color: var(--suave);
+  cursor: default;
+}
+.sugerencias li.vacia:hover {
+  background: none;
+}
+img {
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -10,12 +10,92 @@
   --casi: #e8b931;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
 body {
   background: radial-gradient(circle at 50% -20%, #2a1f33 0%, var(--fondo) 60%);
   color: var(--texto);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   min-height: 100vh;
 }
-button, input, a { font: inherit; }
+button,
+input,
+a {
+  font: inherit;
+}
+
+/* Piezas compartidas por varias pantallas */
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.centro {
+  align-items: center;
+  text-align: center;
+}
+.fila {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+button,
+a.secundario {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.primario {
+  background: var(--acento);
+  color: #1b1408;
+  font-weight: 700;
+}
+.primario.grande {
+  font-size: 1.2rem;
+  padding: 14px 36px;
+}
+.secundario {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borde) !important;
+}
+button:hover,
+a.secundario:hover {
+  filter: brightness(1.15);
+}
+small {
+  color: var(--suave);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--borde);
+  border-top-color: var(--acento);
+  border-radius: 50%;
+  animation: girar 1s linear infinite;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

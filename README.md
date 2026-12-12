@@ -67,14 +67,23 @@ npx ng build    # build de producción en dist/
 
 ## Estructura
 
-| Qué | Dónde |
-|---|---|
-| Lista de bandas | `src/app/core/artistas.ts` |
-| Llamadas a Deezer (límite de consultas, reintentos, caché) | `src/app/core/deezer.service.ts` |
-| Reproducción de fragmentos | `src/app/core/clip-player.service.ts` |
-| Dificultad y formato de números | `src/app/core/dificultad.ts` |
-| Comparación de títulos (tildes, "Remastered", "En vivo") | `src/app/core/normalize.ts` |
-| Lógica y pantalla del juego (`PASOS`, `PUNTOS`, `RONDAS`) | `src/app/game/` |
+```
+src/app/
+  app.routes.ts            # "/" juego · "/admin" diferido y protegido
+  core/
+    catalogo/              # contrato CatalogoMusical (la fuente de música es intercambiable)
+    deezer/                # implementación con Deezer: cuota, reintentos y caché
+    audio/                 # reproducción de fragmentos
+    auth/                  # guard de administrador
+    util/                  # normalización de títulos, caché local
+  juego/
+    reglas.ts              # PASOS, PUNTOS, RONDAS y lógica pura de la partida
+    partida.store.ts       # estado de la partida con signals
+    modos/                 # de dónde salen los temas (hoy: al azar)
+    artistas.ts            # lista de bandas
+    buscador/ ficha/ intentos/ reproductor/ revelado/ resultados/
+  admin/                   # backoffice (en construcción)
+```
 
 ## Audio y créditos
 

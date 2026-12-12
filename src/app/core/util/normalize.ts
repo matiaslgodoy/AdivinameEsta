@@ -1,10 +1,6 @@
 /** Normaliza títulos para comparar: sin tildes, sin "(Remastered)", sin " - En vivo", etc. */
 export function normalizarTitulo(t: string): string {
-  return normalizar(
-    t
-      .replace(/\(.*?\)|\[.*?\]/g, ' ')
-      .replace(/\s+-\s+.*$/, ' '),
-  );
+  return normalizar(t.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s+-\s+.*$/, ' '));
 }
 
 export function normalizar(t: string): string {

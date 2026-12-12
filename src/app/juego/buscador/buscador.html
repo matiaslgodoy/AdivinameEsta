@@ -1,0 +1,30 @@
+<input
+  type="text"
+  placeholder="Escribí el tema o la banda de rock nacional…"
+  autocomplete="off"
+  [value]="consulta()"
+  (input)="onInput($any($event.target).value)"
+  (keydown)="onTecla($event)"
+/>
+@if (mostrarLista()) {
+  @if (!sugerencias().length) {
+    <ul class="sugerencias">
+      <li class="vacia">No hay temas de la lista con ese nombre</li>
+    </ul>
+  } @else {
+    <ul class="sugerencias" #listaSugerencias (scroll)="onScrollLista($event)">
+      @for (s of sugerencias(); track s.id) {
+        <li
+          [class.resaltado]="$index === resaltado()"
+          (mousedown)="$event.preventDefault(); elegir(s)"
+        >
+          <img [src]="s.album.tapa" alt="" width="36" height="36" />
+          <span>
+            <strong>{{ s.titulo }}</strong>
+            <small>{{ s.artista.nombre }}</small>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+}

@@ -1,0 +1,23 @@
+import { Routes } from '@angular/router';
+import { esAdmin } from './core/auth/es-admin.guard';
+import { Juego } from './juego/juego';
+import { MODO_JUEGO } from './juego/modos/modo-juego';
+import { ModoLibre } from './juego/modos/modo-libre';
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'AdivinameEsta · Rock nacional',
+    // Es la pantalla de entrada: va en el bundle inicial para no sumar una descarga más.
+    component: Juego,
+    providers: [{ provide: MODO_JUEGO, useClass: ModoLibre }],
+  },
+  {
+    path: 'admin',
+    title: 'Backoffice · AdivinameEsta',
+    canMatch: [esAdmin],
+    loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
+  { path: '**', redirectTo: '' },
+];

@@ -28,8 +28,7 @@ export function calcularDificultad(fans: number, fansDeLaLista: readonly number[
 
 /** 1234567 → "1,2 M", 352400 → "352 mil", 5300 → "5,3 mil". */
 export function numeroRedondo(n: number): string {
-  const fmt = (v: number) =>
-    v.toLocaleString('es-AR', { maximumFractionDigits: v < 10 ? 1 : 0 });
+  const fmt = (v: number) => v.toLocaleString('es-AR', { maximumFractionDigits: v < 10 ? 1 : 0 });
   if (n >= 1_000_000) return `${fmt(n / 1_000_000)} M`;
   if (n >= 1_000) return `${fmt(n / 1_000)} mil`;
   return fmt(n);

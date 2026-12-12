@@ -1,0 +1,81 @@
+import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import { Tema } from '../../core/catalogo/catalogo-musical';
+import { Opcion, buscarSugerencias } from './sugerencias';
+
+/** Resultados que se muestran por tanda y tope total de la lista. */
+const TANDA = 10;
+const MAXIMO = 30;
+
+/** Input con autocompletado para elegir un tema del catálogo. */
+@Component({
+  selector: 'app-buscador',
+  templateUrl: './buscador.html',
+  styleUrl: './buscador.css',
+})
+export class Buscador {
+  readonly opciones = input.required<readonly Opcion[]>();
+  /** Claves de temas que no se sugieren (los ya probados). */
+  readonly excluidas = input<ReadonlySet<string>>(new Set());
+  readonly elegido = output<Tema>();
+
+  protected readonly consulta = signal('');
+  protected readonly resaltado = signal(0);
+  /** Cuántas sugerencias se ven (crece de a 10 con el scroll, hasta 30). */
+  private readonly visibles = signal(TANDA);
+  private readonly lista = viewChild<ElementRef<HTMLUListElement>>('listaSugerencias');
+
+  private readonly coincidencias = computed(() =>
+    buscarSugerencias(this.opciones(), this.consulta(), this.excluidas(), MAXIMO),
+  );
+  protected readonly sugerencias = computed(() => this.coincidencias().slice(0, this.visibles()));
+  protected readonly mostrarLista = computed(() => this.consulta().trim().length >= 2);
+
+  protected onInput(valor: string): void {
+    this.consulta.set(valor);
+    this.resaltado.set(0);
+    this.visibles.set(TANDA);
+    this.lista()?.nativeElement.scrollTo({ top: 0 });
+  }
+
+  protected onTecla(ev: KeyboardEvent): void {
+    const lista = this.sugerencias();
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      this.resaltado.update((i) => Math.min(i + 1, lista.length - 1));
+      this.mostrarResaltado();
+      if (this.resaltado() >= lista.length - 2) this.cargarMas();
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      this.resaltado.update((i) => Math.max(i - 1, 0));
+      this.mostrarResaltado();
+    } else if (ev.key === 'Enter' && lista.length) {
+      ev.preventDefault();
+      this.elegir(lista[this.resaltado()] ?? lista[0]);
+    } else if (ev.key === 'Escape') {
+      this.consulta.set('');
+    }
+  }
+
+  /** Muestra 10 más cuando el scroll llega abajo. */
+  protected onScrollLista(ev: Event): void {
+    const el = ev.target as HTMLElement;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) this.cargarMas();
+  }
+
+  protected elegir(tema: Tema): void {
+    this.elegido.emit(tema);
+    this.consulta.set('');
+  }
+
+  private cargarMas(): void {
+    if (this.visibles() < this.coincidencias().length) {
+      this.visibles.update((v) => Math.min(v + TANDA, MAXIMO));
+    }
+  }
+
+  private mostrarResaltado(): void {
+    requestAnimationFrame(() =>
+      this.lista()?.nativeElement.querySelector('.resaltado')?.scrollIntoView({ block: 'nearest' }),
+    );
+  }
+}

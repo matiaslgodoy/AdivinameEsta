@@ -1,0 +1,96 @@
+<main class="contenedor">
+  <header>
+    <h1>Adivi<span>name</span>Esta</h1>
+    <p class="sub">¿Cuánto sabés de rock nacional?</p>
+  </header>
+
+  @if (partida.ficha(); as ficha) {
+    @if (partida.estado() === 'jugando' || partida.estado() === 'revelado') {
+      <app-ficha [ficha]="ficha" />
+    }
+  }
+
+  @switch (partida.estado()) {
+    @case ('inicio') {
+      <section class="tarjeta centro">
+        <p>
+          Escuchás un fragmento de <strong>{{ PASOS[0] | segundos }}</strong>. Si no la sacás, el
+          fragmento se alarga hasta <strong>{{ DURACION_TOTAL | segundos }}</strong>.
+        </p>
+        <p>{{ RONDAS }} temas por partida. Cuanto antes aciertes, más puntos.</p>
+        <button class="primario grande" (click)="partida.empezar()">¡Arrancar!</button>
+      </section>
+    }
+
+    @case ('cargando') {
+      <section class="tarjeta centro">
+        <div class="spinner"></div>
+        <p>{{ partida.ronda() === 0 ? 'Afinando las guitarras…' : 'Buscando un temazo…' }}</p>
+      </section>
+    }
+
+    @case ('error') {
+      <section class="tarjeta centro">
+        <p class="error">{{ partida.mensajeError() }}</p>
+        <button class="primario" (click)="partida.reintentar()">Reintentar</button>
+      </section>
+    }
+
+    @case ('jugando') {
+      <section class="tarjeta">
+        <div class="estado-ronda">
+          <span>Tema {{ partida.ronda() }}/{{ RONDAS }}</span>
+          <span>{{ partida.puntaje() }} pts</span>
+        </div>
+
+        <app-intentos [intentos]="partida.intentos()" [paso]="partida.paso()" />
+
+        <app-reproductor
+          [segundos]="partida.segundosActuales()"
+          [posicion]="player.posicion()"
+          [sonando]="player.sonando()"
+          (playPausa)="partida.escuchar()"
+        />
+
+        <app-buscador
+          [opciones]="catalogo.opciones()"
+          [excluidas]="partida.clavesProbadas()"
+          (elegido)="partida.adivinar($event)"
+        />
+
+        <button class="secundario" (click)="partida.saltar()">
+          @if (partida.siguienteSalto(); as salto) {
+            Saltar (+{{ salto | segundos }})
+          } @else {
+            Me rindo
+          }
+        </button>
+      </section>
+    }
+
+    @case ('revelado') {
+      @if (partida.ultimoResultado(); as resultado) {
+        <app-revelado
+          [resultado]="resultado"
+          [sonando]="player.sonando()"
+          [esUltima]="partida.esUltimaRonda()"
+          (escucharCompleto)="partida.escucharCompleto()"
+          (siguiente)="partida.siguiente()"
+        />
+      }
+    }
+
+    @case ('fin') {
+      @defer (on immediate) {
+        <app-resultados [resultados]="partida.resultados()" (otraPartida)="partida.empezar()" />
+      } @placeholder {
+        <section class="tarjeta centro"><div class="spinner"></div></section>
+      }
+    }
+  }
+
+  <footer>
+    Fragmentos de audio provistos por
+    <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>.
+  </footer>
+</main>
