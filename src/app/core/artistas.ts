@@ -1,0 +1,36 @@
+/**
+ * Artistas de los que salen los temas. Editá esta lista libremente:
+ * el nombre tiene que coincidir (más o menos) con cómo figura en Deezer.
+ */
+export const ARTISTAS: readonly string[] = [
+  'Los Piojos',
+  'Soda Stereo',
+  'Patricio Rey y sus Redonditos de Ricota',
+  'Charly García',
+  'Luis Alberto Spinetta',
+  'Divididos',
+  'La Renga',
+  'Los Fabulosos Cadillacs',
+  'Andrés Calamaro',
+  'Los Abuelos de la Nada',
+  'Serú Girán',
+  'Sumo',
+  'Gustavo Cerati',
+  'Fito Páez',
+  'Virus',
+  'Babasónicos',
+  'Enanitos Verdes',
+  'Bersuit Vergarabat',
+  'Los Auténticos Decadentes',
+  'Attaque 77',
+  'Ciro y los Persas',
+  'Las Pelotas',
+  'Los Ratones Paranoicos',
+  'Viejas Locas',
+  'Intoxicados',
+  'Catupecu Machu',
+  'Los Gardelitos',
+  'Rata Blanca',
+  'León Gieco',
+  'Los Twist',
+];

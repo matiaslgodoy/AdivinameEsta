@@ -1,0 +1,91 @@
+# AdivinameEsta 🎸
+
+[![CI](https://github.com/matiaslgodoy/AdivinameEsta/actions/workflows/ci.yml/badge.svg)](https://github.com/matiaslgodoy/AdivinameEsta/actions/workflows/ci.yml)
+
+**¿Cuánto sabés de rock nacional?** Escuchás un fragmento de un tema de rock nacional argentino
+y tenés que adivinar cuál es. Si no la sacás, el fragmento se alarga: 1, 2, 3, 5, 10 y 20 segundos.
+Cuanto antes aciertes, más puntos.
+
+> **Proyecto personal.** AdivinameEsta es una idea mía y la desarrollo por mi cuenta, para
+> aprender y ganar experiencia con Angular, Supabase y buenas prácticas de arquitectura.
+> **No tiene fines de lucro**: no hay publicidad, pagos ni monetización de ningún tipo.
+
+## Cómo se juega
+
+- Cada partida tiene **5 temas**.
+- Cada tema arranca con un fragmento de **1 s**. Si saltás o le errás, el fragmento sube a
+  2 · 3 · 5 · 10 · 20 s (si estaba sonando, sigue sonando hasta el nuevo límite).
+- Puntos según el intento en que aciertes: **100 · 80 · 60 · 40 · 20 · 10**.
+- 🟨 = acertaste la banda pero no el tema.
+- Antes de escuchar ves una **ficha** del tema: año, fans de la banda en Deezer y dificultad
+  estimada (según qué tan conocida es la banda comparada con el resto de la lista).
+- Al final podés copiar tu resultado con cuadritos 🟩⬛⬜🟥 para compartirlo.
+
+## Estado del proyecto
+
+🚧 **Prototipo en desarrollo.** El juego funciona en local con temas al azar de 30 bandas.
+
+### Hoja de ruta
+
+1. Refactor a una arquitectura SOLID con rutas lazy (sin funcionalidades nuevas).
+2. Base de datos y login opcional con Supabase (se va a poder seguir jugando sin cuenta).
+3. Backoffice (`/admin`) para elegir los temas de cada día.
+4. **Modo diario**: los mismos 5 temas para todos, con rachas.
+5. Proxy de Deezer y deploy gratuito.
+
+Un objetivo del proyecto es que la infraestructura cueste **$0** (todo en planes gratuitos).
+
+## Stack
+
+- [Angular](https://angular.dev) 21 — componentes standalone, signals, control flow y zoneless
+- TypeScript 5.9 · CSS plano
+- [Vitest](https://vitest.dev) para los tests
+- [API pública de Deezer](https://developers.deezer.com/api) para los metadatos y los previews de audio
+- A futuro: [Supabase](https://supabase.com) (Postgres, Auth, RLS, Edge Functions)
+
+## Correrlo en local
+
+Requisitos: Node.js 24 (ver `.nvmrc`) y npm 11.
+
+```bash
+npm install
+npm start
+```
+
+Abrí http://localhost:4200.
+
+> **Importante:** usá `npm start` (`ng serve`). La API de Deezer no acepta llamadas directas
+> desde el navegador (CORS), así que en desarrollo pasan por el proxy de `proxy.conf.json`
+> (`/deezer` → `https://api.deezer.com`). En producción va a hacer falta un proxy propio.
+
+### Otros comandos
+
+```bash
+npm test        # tests con Vitest
+npx ng build    # build de producción en dist/
+```
+
+## Estructura
+
+| Qué | Dónde |
+|---|---|
+| Lista de bandas | `src/app/core/artistas.ts` |
+| Llamadas a Deezer (límite de consultas, reintentos, caché) | `src/app/core/deezer.service.ts` |
+| Reproducción de fragmentos | `src/app/core/clip-player.service.ts` |
+| Dificultad y formato de números | `src/app/core/dificultad.ts` |
+| Comparación de títulos (tildes, "Remastered", "En vivo") | `src/app/core/normalize.ts` |
+| Lógica y pantalla del juego (`PASOS`, `PUNTOS`, `RONDAS`) | `src/app/game/` |
+
+## Audio y créditos
+
+- Los fragmentos de audio los provee **[Deezer](https://www.deezer.com)** y se reproducen
+  directamente desde sus servidores. Este proyecto **no descarga, guarda ni distribuye audio**:
+  solo usa metadatos (títulos, artistas, años y links).
+- Cada tema tiene un link para escucharlo completo en Deezer.
+- AdivinameEsta no está afiliado a Deezer. Los temas y nombres de las bandas pertenecen a sus
+  respectivos autores y dueños de derechos.
+- La mecánica de juego está inspirada en juegos de adivinar canciones como Heardle.
+
+## Autor
+
+Idea y desarrollo: **Matias Godoy**.
