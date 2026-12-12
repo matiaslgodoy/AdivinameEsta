@@ -7,14 +7,15 @@ import {
   Tema,
 } from '../catalogo/catalogo-musical';
 import { guardarCache, leerCache } from '../util/cache-local';
-import { normalizar } from '../util/normalize';
+import { limpiarTitulo } from '../util/normalize';
 import { DeezerApi } from './deezer-api';
 import { DeezerArtist, DeezerTrack, DeezerTrackDetalle } from './deezer-tipos';
+import { elegirArtista } from './elegir-artista';
 
 /** Cuántas consultas se lanzan juntas al armar el catálogo (para no pasarse de la cuota). */
 const TANDA = 5;
 
-const CLAVE_CACHE = 'adiviname-esta:catalogo:v2';
+const CLAVE_CACHE = 'adiviname-esta:catalogo:v4';
 const DURACION_CACHE_MS = 24 * 60 * 60 * 1000;
 
 interface CatalogoGuardado extends Catalogo {
@@ -50,18 +51,21 @@ export class DeezerCatalogo implements CatalogoMusical {
     return { preview: t.preview, fechaLanzamiento: t.release_date };
   }
 
-  /** Busca la banda y se queda con la de nombre más parecido. */
+  /** Busca la banda en Deezer y elige el perfil correcto (ver `elegirArtista`). */
   private async buscarArtista(nombre: string): Promise<Artista | null> {
     const lista = await this.api.listar<DeezerArtist>('/search/artist', { q: nombre, limit: 5 });
-    const objetivo = normalizar(nombre);
-    const artista = lista.find((a) => normalizar(a.name) === objetivo) ?? lista[0];
+    const artista = elegirArtista(nombre, lista);
     return artista ? aArtista(artista) : null;
   }
 
-  /** Temas más escuchados de la banda que tienen preview disponible. */
+  /**
+   * Temas más escuchados de la banda que tienen preview disponible.
+   * El top de Deezer incluye colaboraciones de otros artistas (ej. "Lamento Boliviano"
+   * de Hombres G en el de Los Enanitos Verdes): nos quedamos solo con los de la banda.
+   */
   private async temasPopulares(artistId: number): Promise<Tema[]> {
     const temas = await this.api.listar<DeezerTrack>(`/artist/${artistId}/top`, { limit: 50 });
-    return temas.filter((t) => t.readable && !!t.preview).map(aTema);
+    return temas.filter((t) => t.readable && !!t.preview && t.artist.id === artistId).map(aTema);
   }
 }
 
@@ -91,7 +95,8 @@ function aArtista(a: DeezerArtist): Artista {
 function aTema(t: DeezerTrack): Tema {
   return {
     id: t.id,
-    titulo: t.title,
+    // Deezer mezcla la versión en el título ("… Remasterizado 2007"): mostramos el tema limpio.
+    titulo: limpiarTitulo(t.title),
     artista: { id: t.artist.id, nombre: t.artist.name },
     album: { titulo: t.album.title, tapa: t.album.cover_medium, tapaGrande: t.album.cover_big },
     link: t.link,

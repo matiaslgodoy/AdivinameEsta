@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Artista, CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
 import { ARTISTAS } from './artistas';
 import { armarOpciones } from './buscador/sugerencias';
+import { claveTema } from './reglas';
 
 /**
  * Las bandas de la lista y sus temas populares, cargados una sola vez.
@@ -25,8 +26,18 @@ export class CatalogoJuego {
     this.artistas.set(artistas);
   }
 
-  /** Temas de una banda, del más al menos popular. */
+  /**
+   * Temas de una banda, del más al menos popular, con una sola versión de cada uno
+   * (la más escuchada), para no elegir dos veces el mismo tema en vivo y de estudio.
+   */
   temasDe(artistaId: number): Tema[] {
-    return this.temas().filter((t) => t.artista.id === artistaId);
+    const vistos = new Set<string>();
+    return this.temas().filter((t) => {
+      if (t.artista.id !== artistaId) return false;
+      const clave = claveTema(t);
+      if (vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    });
   }
 }
