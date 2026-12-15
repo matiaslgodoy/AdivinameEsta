@@ -14,6 +14,13 @@
         t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
       }
       document.documentElement.dataset.tema = t;
+      /* Precarga la imagen de fondo del tema elegido. */
+      var l = document.createElement('link');
+      l.rel = 'preload';
+      l.as = 'image';
+      l.type = 'image/webp';
+      l.href = '/fondos/fondo-' + t + '.webp';
+      document.head.appendChild(l);
     } catch (e) {}
   </script>
 </head>

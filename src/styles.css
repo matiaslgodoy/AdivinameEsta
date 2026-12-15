@@ -21,53 +21,99 @@
 }
 
 @layer base {
+  /*
+   * TEMAS. Cada tema define el mismo juego de variables; los componentes solo usan variables.
+   * - :root                    → oscuro con ornamentos azules a los costados
+   * - :root[data-tema='claro'] → claro con fondo de rayas celestes y blancas
+   * Para retocar un tema, cambiar solo su bloque. Para sumar otro: un bloque más con su
+   * data-tema y agregarlo en TemaService.
+   */
   :root {
-    --fondo: #121016;
-    --tarjeta: #1d1a23;
-    --borde: #2e2936;
-    --texto: #f1ece4;
-    --suave: #a59cab;
-    --acento: #e8b931;
+    /* Fondo de la página: color de base + imagen (en móvil y desde 768px) */
+    --fondo: #0b0d19;
+    /* Imagen original ×2 (2688×1512); el centro es liso y queda detrás del juego */
+    --fondo-imagen: url('/fondos/fondo-oscuro.webp');
+    --fondo-imagen-ancha: var(--fondo-imagen);
+
+    /* Superficies (tarjetas, ficha, menús): azul noche translúcido */
+    --tarjeta: rgb(14 18 38 / 0.84);
+    --superficie-filtro: blur(8px);
+    --superficie-sombra: 0 10px 30px rgb(0 0 0 / 0.5);
+    --borde: #27336b;
+    --campo: #0a0d1c;
+    --menu: #121834;
+    --menu-hover: #1f2a58;
+    --ficha-fondo: rgb(14 18 38 / 0.84);
+    --ficha-borde: #2c3c80;
+    /* Velo detrás de textos sueltos sobre el fondo (título, pie); en oscuro no hace falta */
+    --velo: transparent;
+
+    /* Texto: blanco azulado y gris lavanda */
+    --texto: #e9edfb;
+    --suave: #9ca8cf;
+
+    /* Acentos y estados: el azul claro de los ornamentos (#4A7BDD), un poco más luminoso
+       para que se lea sobre el fondo; los botones llevan texto oscuro encima (AA). */
+    --acento: #5b8def;
+    --sobre-acento: #0a0f24;
     --ok: #3fb96b;
-    --mal: #d9534f;
+    --mal: #e5615c;
     --casi: #e8b931;
-    /* Tonos de piezas puntuales (antes estaban fijos en cada componente) */
-    --resplandor: #2a1f33;
-    --campo: #15121a;
-    --menu: #241f2b;
-    --menu-hover: #3a3243;
-    --ficha-fondo: #241d33;
-    --ficha-borde: #3a2f4d;
-    --barra: #2a2531;
-    --barra-desbloqueada: #4a3f55;
-    --sombra: #0008;
-    --sobre-acento: #1b1408;
+    --barra: #1b2246;
+    --barra-desbloqueada: #34468a;
+    --sombra: rgb(0 0 0 / 0.6);
+
+    /* Dificultad, de "Muy fácil" a "Muy difícil" */
+    --dificultad-1: #3fb96b;
+    --dificultad-2: #8bc34a;
+    --dificultad-3: #e8b931;
+    --dificultad-4: #f08a3c;
+    --dificultad-5: #d9534f;
+
     color-scheme: dark;
   }
 
-  /* Modo claro: por ahora solo colores; el diseño fino viene después. */
+  /* Modo claro: rayas celestes y blancas, contenido sobre tarjetas blancas translúcidas. */
   :root[data-tema='claro'] {
-    --fondo: #f6f3ee;
-    --tarjeta: #ffffff;
-    --borde: #ddd5e0;
-    --texto: #1f1a24;
-    --suave: #6b6272;
-    --acento: #c99a12;
-    --ok: #2e9a56;
-    --mal: #c9403c;
-    --casi: #c99a12;
-    --resplandor: #ece3f2;
+    --fondo: #8fd0f2;
+    /* Las mismas 3 rayas en todos los anchos (imagen original ×2, 1512×2688) */
+    --fondo-imagen: url('/fondos/fondo-claro.webp');
+    --fondo-imagen-ancha: var(--fondo-imagen);
+
+    --tarjeta: rgb(255 255 255 / 0.88);
+    --superficie-filtro: blur(8px) saturate(1.1);
+    --superficie-sombra: 0 8px 24px rgb(16 56 98 / 0.18);
+    --borde: #c3dcef;
     --campo: #ffffff;
     --menu: #ffffff;
-    --menu-hover: #f0eaf3;
-    --ficha-fondo: #efe8f6;
-    --ficha-borde: #d9cde6;
-    --barra: #e6e0ea;
-    --barra-desbloqueada: #c9bfd1;
-    --sombra: #0002;
-    --sobre-acento: #1b1408;
+    --menu-hover: #e3f2fb;
+    --ficha-fondo: rgb(255 255 255 / 0.88);
+    --ficha-borde: #c3dcef;
+    --velo: rgb(255 255 255 / 0.82);
+
+    --texto: #10243a;
+    --suave: #475569;
+
+    /* Celestes de las rayas: #2F7BC0 oscuro, #74ACDF bandera, #8FD0F2 claro.
+       El acento es un poco más oscuro que #2F7BC0 para que el texto blanco pase AA. */
+    --acento: #2667a6;
+    --sobre-acento: #ffffff;
+    --ok: #1e7d43;
+    --mal: #b3261e;
+    --casi: #8a6500;
+    --barra: #d6e8f6;
+    --barra-desbloqueada: #74acdf;
+    --sombra: rgb(16 56 98 / 0.25);
+
+    --dificultad-1: #1e7d43;
+    --dificultad-2: #4f7d12;
+    --dificultad-3: #8a6500;
+    --dificultad-4: #b45309;
+    --dificultad-5: #b3261e;
+
     color-scheme: light;
   }
+
   * {
     box-sizing: border-box;
   }
@@ -77,7 +123,7 @@
     min-height: 100%;
   }
   body {
-    background: radial-gradient(circle at 50% -20%, var(--resplandor) 0%, var(--fondo) 60%);
+    background-color: var(--fondo);
     color: var(--texto);
     font-family:
       system-ui,
@@ -86,6 +132,25 @@
       Roboto,
       sans-serif;
     min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /*
+   * El fondo va en una capa fija detrás de todo en lugar de "background-attachment: fixed":
+   * se ve igual (no se mueve al scrollear) y funciona en iOS Safari, que ignora el fixed.
+   * background-size: cover → nunca se deforma, recorta lo que sobra.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--fondo-imagen) center / cover no-repeat;
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    body::before {
+      background-image: var(--fondo-imagen-ancha);
+    }
   }
   button,
   input,
@@ -98,6 +163,9 @@
   /* Piezas compartidas por varias pantallas */
   .tarjeta {
     background: var(--tarjeta);
+    -webkit-backdrop-filter: var(--superficie-filtro);
+    backdrop-filter: var(--superficie-filtro);
+    box-shadow: var(--superficie-sombra);
     border: 1px solid var(--borde);
     border-radius: 16px;
     padding: 20px;

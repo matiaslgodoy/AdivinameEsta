@@ -2,15 +2,16 @@ export interface Nivel {
   nombre: string;
   /** Intento en el que "debería" salir, como en el par del golf. */
   par: number;
+  /** Variable CSS del tema (cambia en modo claro para que se lea sobre blanco). */
   color: string;
 }
 
 export const NIVELES: readonly Nivel[] = [
-  { nombre: 'Muy fácil', par: 1, color: '#3fb96b' },
-  { nombre: 'Fácil', par: 2, color: '#8bc34a' },
-  { nombre: 'Medio', par: 3, color: '#e8b931' },
-  { nombre: 'Difícil', par: 4, color: '#f08a3c' },
-  { nombre: 'Muy difícil', par: 5, color: '#d9534f' },
+  { nombre: 'Muy fácil', par: 1, color: 'var(--dificultad-1)' },
+  { nombre: 'Fácil', par: 2, color: 'var(--dificultad-2)' },
+  { nombre: 'Medio', par: 3, color: 'var(--dificultad-3)' },
+  { nombre: 'Difícil', par: 4, color: 'var(--dificultad-4)' },
+  { nombre: 'Muy difícil', par: 5, color: 'var(--dificultad-5)' },
 ];
 
 /**

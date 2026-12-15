@@ -29,6 +29,9 @@ import { TemaService } from './tema.service';
       font-size: 1.2rem;
       line-height: 1;
       background: var(--tarjeta);
+      -webkit-backdrop-filter: var(--superficie-filtro);
+      backdrop-filter: var(--superficie-filtro);
+      box-shadow: var(--superficie-sombra);
     }
   `,
 })
