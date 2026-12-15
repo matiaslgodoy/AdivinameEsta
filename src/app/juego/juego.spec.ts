@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CATALOGO_MUSICAL } from '../core/catalogo/catalogo-musical';
+import { VIDEOS_TEMA } from '../core/catalogo/videos-tema';
 import { MODO_JUEGO } from './modos/modo-juego';
 import { Juego } from './juego';
 
@@ -10,6 +11,7 @@ describe('Juego', () => {
       providers: [
         { provide: MODO_JUEGO, useValue: {} },
         { provide: CATALOGO_MUSICAL, useValue: {} },
+        { provide: VIDEOS_TEMA, useValue: {} },
       ],
     });
     await TestBed.compileComponents();

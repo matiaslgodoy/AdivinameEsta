@@ -6,7 +6,7 @@
 
   @if (partida.ficha(); as ficha) {
     @if (partida.estado() === 'jugando' || partida.estado() === 'revelado') {
-      <app-ficha [ficha]="ficha" />
+      <app-ficha [ficha]="ficha" [video]="partida.video()" />
     }
   }
 
@@ -73,6 +73,7 @@
         <app-revelado
           [resultado]="resultado"
           [sonando]="player.sonando()"
+          [video]="partida.video()"
           [esUltima]="partida.esUltimaRonda()"
           (escucharCompleto)="partida.escucharCompleto()"
           (siguiente)="partida.siguiente()"
@@ -91,6 +92,7 @@
 
   <footer>
     Fragmentos de audio provistos por
-    <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>.
+    <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>. Vistas según
+    <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>.
   </footer>
 </main>

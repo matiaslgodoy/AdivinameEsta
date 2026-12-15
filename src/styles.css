@@ -1,101 +1,162 @@
-:root {
-  --fondo: #121016;
-  --tarjeta: #1d1a23;
-  --borde: #2e2936;
-  --texto: #f1ece4;
-  --suave: #a59cab;
-  --acento: #e8b931;
-  --ok: #3fb96b;
-  --mal: #d9534f;
-  --casi: #e8b931;
-  color-scheme: dark;
-}
-* {
-  box-sizing: border-box;
-}
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-}
-body {
-  background: radial-gradient(circle at 50% -20%, #2a1f33 0%, var(--fondo) 60%);
-  color: var(--texto);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  min-height: 100vh;
-}
-button,
-input,
-a {
-  font: inherit;
+/*
+ * Tailwind v4 sin "preflight" (su reset): así no cambia lo que ya estaba armado en CSS plano.
+ * Los estilos propios van en las capas base/components para que las utilidades de Tailwind
+ * (capa utilities) les ganen: <button class="primario px-8"> usa el padding de Tailwind.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Los colores del juego como clases de Tailwind: bg-tarjeta, text-suave, border-borde… */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-tarjeta: var(--tarjeta);
+  --color-borde: var(--borde);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-acento: var(--acento);
+  --color-ok: var(--ok);
+  --color-mal: var(--mal);
+  --color-casi: var(--casi);
 }
 
-/* Piezas compartidas por varias pantallas */
-.tarjeta {
-  background: var(--tarjeta);
-  border: 1px solid var(--borde);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.centro {
-  align-items: center;
-  text-align: center;
-}
-.fila {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
+@layer base {
+  :root {
+    --fondo: #121016;
+    --tarjeta: #1d1a23;
+    --borde: #2e2936;
+    --texto: #f1ece4;
+    --suave: #a59cab;
+    --acento: #e8b931;
+    --ok: #3fb96b;
+    --mal: #d9534f;
+    --casi: #e8b931;
+    /* Tonos de piezas puntuales (antes estaban fijos en cada componente) */
+    --resplandor: #2a1f33;
+    --campo: #15121a;
+    --menu: #241f2b;
+    --menu-hover: #3a3243;
+    --ficha-fondo: #241d33;
+    --ficha-borde: #3a2f4d;
+    --barra: #2a2531;
+    --barra-desbloqueada: #4a3f55;
+    --sombra: #0008;
+    --sobre-acento: #1b1408;
+    color-scheme: dark;
+  }
+
+  /* Modo claro: por ahora solo colores; el diseño fino viene después. */
+  :root[data-tema='claro'] {
+    --fondo: #f6f3ee;
+    --tarjeta: #ffffff;
+    --borde: #ddd5e0;
+    --texto: #1f1a24;
+    --suave: #6b6272;
+    --acento: #c99a12;
+    --ok: #2e9a56;
+    --mal: #c9403c;
+    --casi: #c99a12;
+    --resplandor: #ece3f2;
+    --campo: #ffffff;
+    --menu: #ffffff;
+    --menu-hover: #f0eaf3;
+    --ficha-fondo: #efe8f6;
+    --ficha-borde: #d9cde6;
+    --barra: #e6e0ea;
+    --barra-desbloqueada: #c9bfd1;
+    --sombra: #0002;
+    --sobre-acento: #1b1408;
+    color-scheme: light;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+  body {
+    background: radial-gradient(circle at 50% -20%, var(--resplandor) 0%, var(--fondo) 60%);
+    color: var(--texto);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    min-height: 100vh;
+  }
+  button,
+  input,
+  a {
+    font: inherit;
+  }
 }
 
-button,
-a.secundario {
-  border: 0;
-  border-radius: 999px;
-  padding: 10px 20px;
-  cursor: pointer;
-  text-decoration: none;
-}
-.primario {
-  background: var(--acento);
-  color: #1b1408;
-  font-weight: 700;
-}
-.primario.grande {
-  font-size: 1.2rem;
-  padding: 14px 36px;
-}
-.secundario {
-  background: transparent;
-  color: var(--texto);
-  border: 1px solid var(--borde) !important;
-}
-button:hover,
-a.secundario:hover {
-  filter: brightness(1.15);
-}
-small {
-  color: var(--suave);
-}
+@layer components {
+  /* Piezas compartidas por varias pantallas */
+  .tarjeta {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .centro {
+    align-items: center;
+    text-align: center;
+  }
+  .fila {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 
-.spinner {
-  width: 36px;
-  height: 36px;
-  border: 4px solid var(--borde);
-  border-top-color: var(--acento);
-  border-radius: 50%;
-  animation: girar 1s linear infinite;
-}
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
+  button,
+  a.secundario {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 20px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .primario {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: 700;
+  }
+  .primario.grande {
+    font-size: 1.2rem;
+    padding: 14px 36px;
+  }
+  .secundario {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borde) !important;
+  }
+  button:hover,
+  a.secundario:hover {
+    filter: brightness(1.15);
+  }
+  small {
+    color: var(--suave);
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 4px solid var(--borde);
+    border-top-color: var(--acento);
+    border-radius: 50%;
+    animation: girar 1s linear infinite;
+  }
+  @keyframes girar {
+    to {
+      transform: rotate(360deg);
+    }
   }
 }

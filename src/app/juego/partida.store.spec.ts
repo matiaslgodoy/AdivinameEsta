@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { temaDePrueba } from '../../testing/temas-de-prueba';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { CATALOGO_MUSICAL, CatalogoMusical, Tema } from '../core/catalogo/catalogo-musical';
+import { VIDEOS_TEMA, VideoTema, VideosDeTemas } from '../core/catalogo/videos-tema';
 import { MODO_JUEGO, ModoJuego } from './modos/modo-juego';
 import { PartidaStore } from './partida.store';
 import { RONDAS } from './reglas';
@@ -11,7 +12,13 @@ const temas = Array.from({ length: RONDAS }, (_, i) =>
   temaDePrueba(i + 1, `Tema ${i + 1}`, 'Soda Stereo'),
 );
 
-function crearStore(catalogo: Partial<CatalogoMusical> = {}) {
+function crearStore(
+  catalogo: Partial<CatalogoMusical> = {},
+  buscarVideo: VideosDeTemas['buscar'] = async () => ({
+    url: 'https://www.youtube.com/watch?v=abc',
+    reproducciones: 12_345_678,
+  }),
+) {
   let siguiente = 0;
   const modo: ModoJuego = {
     nuevaPartida: () => (siguiente = 0),
@@ -42,12 +49,14 @@ function crearStore(catalogo: Partial<CatalogoMusical> = {}) {
       { provide: MODO_JUEGO, useValue: modo },
       { provide: CATALOGO_MUSICAL, useValue: musica },
       { provide: ClipPlayerService, useValue: player },
+      { provide: VIDEOS_TEMA, useValue: { buscar: buscarVideo } satisfies VideosDeTemas },
     ],
   });
   return { store: TestBed.inject(PartidaStore), player };
 }
 
 const elegido = (t: Tema) => t;
+const vaciarPendientes = () => new Promise((r) => setTimeout(r));
 
 describe('PartidaStore', () => {
   it('arranca la primera ronda con el audio fresco y la ficha', async () => {
@@ -58,6 +67,41 @@ describe('PartidaStore', () => {
     expect(player.cargar).toHaveBeenCalledWith('https://audio/fresco.mp3');
     expect(store.ficha()?.anio).toBe('1985');
     expect(store.ficha()?.fans).toBe('1,8 M');
+  });
+
+  it('busca el video de YouTube sin frenar la ronda', async () => {
+    let responder!: (v: VideoTema | null) => void;
+    const { store } = crearStore({}, () => new Promise((r) => (responder = r)));
+    await store.empezar();
+    expect(store.estado()).toBe('jugando');
+    expect(store.video()).toBeUndefined();
+    responder({ url: 'https://www.youtube.com/watch?v=abc', reproducciones: 42 });
+    await vaciarPendientes();
+    expect(store.video()?.reproducciones).toBe(42);
+  });
+
+  it('si YouTube falla, sigue jugando sin video', async () => {
+    const { store } = crearStore({}, async () => {
+      throw new Error('sin clave');
+    });
+    await store.empezar();
+    await vaciarPendientes();
+    expect(store.estado()).toBe('jugando');
+    expect(store.video()).toBeNull();
+  });
+
+  it('no pisa el video del tema nuevo con uno que llega tarde', async () => {
+    const pendientes: ((v: VideoTema | null) => void)[] = [];
+    const { store } = crearStore({}, () => new Promise((r) => pendientes.push(r)));
+    await store.empezar();
+    store.adivinar(temas[0]);
+    await store.nuevaRonda();
+    pendientes[0]({ url: 'viejo', reproducciones: 1 });
+    await vaciarPendientes();
+    expect(store.video()).toBeUndefined();
+    pendientes[1]({ url: 'nuevo', reproducciones: 2 });
+    await vaciarPendientes();
+    expect(store.video()?.url).toBe('nuevo');
   });
 
   it('saltar alarga el fragmento y extiende el audio si está sonando', async () => {
@@ -101,7 +145,7 @@ describe('PartidaStore', () => {
     for (let r = 0; r < RONDAS; r++) {
       store.adivinar(temas[r]);
       store.siguiente();
-      await Promise.resolve();
+      await vaciarPendientes();
       await vi.waitFor(() => expect(store.estado()).not.toBe('cargando'));
     }
     expect(store.estado()).toBe('fin');

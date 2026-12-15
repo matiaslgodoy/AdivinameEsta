@@ -35,14 +35,14 @@ import { SegundosPipe } from '../segundos.pipe';
     .barra {
       position: relative;
       height: 12px;
-      background: #2a2531;
+      background: var(--barra);
       border-radius: 6px;
       overflow: hidden;
     }
     .barra-desbloqueada {
       position: absolute;
       inset: 0 auto 0 0;
-      background: #4a3f55;
+      background: var(--barra-desbloqueada);
     }
     .barra-sonando {
       position: absolute;
@@ -67,7 +67,7 @@ import { SegundosPipe } from '../segundos.pipe';
       height: 64px;
       border-radius: 50%;
       background: var(--acento);
-      color: #1b1408;
+      color: var(--sobre-acento);
       font-size: 1.5rem;
       padding: 0;
     }

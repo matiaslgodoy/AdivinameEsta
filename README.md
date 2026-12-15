@@ -17,7 +17,7 @@ Cuanto antes aciertes, más puntos.
   2 · 3 · 5 · 10 · 20 s (si estaba sonando, sigue sonando hasta el nuevo límite).
 - Puntos según el intento en que aciertes: **100 · 80 · 60 · 40 · 20 · 10**.
 - 🟨 = acertaste la banda pero no el tema.
-- Antes de escuchar ves una **ficha** del tema: año, fans de la banda en Deezer y dificultad
+- Antes de escuchar ves una **ficha** del tema: año, fans de la banda en Deezer, vistas en YouTube y dificultad
   estimada (según qué tan conocida es la banda comparada con el resto de la lista).
 - Al final podés copiar tu resultado con cuadritos 🟩⬛⬜🟥 para compartirlo.
 
@@ -38,7 +38,7 @@ Un objetivo del proyecto es que la infraestructura cueste **$0** (todo en planes
 ## Stack
 
 - [Angular](https://angular.dev) 21 — componentes standalone, signals, control flow y zoneless
-- TypeScript 5.9 · CSS plano
+- TypeScript 5.9 · Tailwind CSS v4 (sin preflight) + CSS propio
 - [Vitest](https://vitest.dev) para los tests
 - [API pública de Deezer](https://developers.deezer.com/api) para los metadatos y los previews de audio
 - A futuro: [Supabase](https://supabase.com) (Postgres, Auth, RLS, Edge Functions)
@@ -55,8 +55,14 @@ npm start
 Abrí http://localhost:4200.
 
 > **Importante:** usá `npm start` (`ng serve`). La API de Deezer no acepta llamadas directas
-> desde el navegador (CORS), así que en desarrollo pasan por el proxy de `proxy.conf.json`
+> desde el navegador (CORS), así que en desarrollo pasan por el proxy de `proxy.conf.mjs`
 > (`/deezer` → `https://api.deezer.com`). En producción va a hacer falta un proxy propio.
+
+**Vistas en YouTube (opcional):** copiá `.env.example` como `.env` y poné una clave de la
+[YouTube Data API v3](https://console.cloud.google.com/apis/credentials). El proxy
+(`/youtube` → `googleapis.com/youtube/v3`) le agrega la clave, así no queda en el código del
+navegador. Sin clave el juego anda igual: la ficha muestra "—" y el botón de YouTube lleva a
+la búsqueda del tema.
 
 ### Otros comandos
 
@@ -73,6 +79,7 @@ src/app/
   core/
     catalogo/              # contrato CatalogoMusical (la fuente de música es intercambiable)
     deezer/                # implementación con Deezer: cuota, reintentos y caché
+    youtube/               # video del tema en YouTube (vistas + link), con caché de 7 días
     audio/                 # reproducción de fragmentos
     auth/                  # guard de administrador
     util/                  # normalización de títulos, caché local
@@ -90,7 +97,8 @@ src/app/
 - Los fragmentos de audio los provee **[Deezer](https://www.deezer.com)** y se reproducen
   directamente desde sus servidores. Este proyecto **no descarga, guarda ni distribuye audio**:
   solo usa metadatos (títulos, artistas, años y links).
-- Cada tema tiene un link para escucharlo completo en Deezer.
+- Cada tema tiene un link para escucharlo completo en Deezer y otro para verlo en YouTube.
+- Las vistas se obtienen con la API de YouTube (YouTube API Services).
 - AdivinameEsta no está afiliado a Deezer. Los temas y nombres de las bandas pertenecen a sus
   respectivos autores y dueños de derechos.
 - La mecánica de juego está inspirada en juegos de adivinar canciones como Heardle.

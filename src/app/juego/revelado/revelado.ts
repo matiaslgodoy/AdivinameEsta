@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import { VideoTema, busquedaEnYoutube } from '../../core/catalogo/videos-tema';
 import { PASOS, Resultado } from '../reglas';
 import { SegundosPipe } from '../segundos.pipe';
 
@@ -32,6 +33,9 @@ import { SegundosPipe } from '../segundos.pipe';
         <a class="secundario" [href]="resultado().tema.link" target="_blank" rel="noopener">
           Escuchalo en Deezer ↗
         </a>
+        <a class="secundario" [href]="linkYoutube()" target="_blank" rel="noopener">
+          Miralo en YouTube ↗
+        </a>
       </div>
       <button class="primario" (click)="siguiente.emit()">
         {{ esUltima() ? 'Ver resultado' : 'Siguiente tema' }}
@@ -52,7 +56,7 @@ import { SegundosPipe } from '../segundos.pipe';
       height: 220px;
       border-radius: 12px;
       object-fit: cover;
-      box-shadow: 0 10px 30px #0008;
+      box-shadow: 0 10px 30px var(--sombra);
     }
     h2 {
       margin: 0;
@@ -67,8 +71,14 @@ export class Revelado {
   protected readonly PASOS = PASOS;
   readonly resultado = input.required<Resultado>();
   readonly sonando = input.required<boolean>();
+  /** Video encontrado en YouTube; si no hay, el botón lleva a la búsqueda. */
+  readonly video = input<VideoTema | null | undefined>(undefined);
   /** Si es el último tema de la partida. */
   readonly esUltima = input.required<boolean>();
   readonly escucharCompleto = output<void>();
   readonly siguiente = output<void>();
+
+  protected readonly linkYoutube = computed(
+    () => this.video()?.url ?? busquedaEnYoutube(this.resultado().tema),
+  );
 }

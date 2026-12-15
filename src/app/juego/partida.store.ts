@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
+import { VIDEOS_TEMA, VideoTema } from '../core/catalogo/videos-tema';
 import { CatalogoJuego } from './catalogo-juego';
 import { Ficha, armarFicha } from './ficha/armar-ficha';
 import { MODO_JUEGO } from './modos/modo-juego';
@@ -29,6 +30,7 @@ export class PartidaStore {
   private readonly musica = inject(CATALOGO_MUSICAL);
   private readonly modo = inject(MODO_JUEGO);
   private readonly player = inject(ClipPlayerService);
+  private readonly videos = inject(VIDEOS_TEMA);
 
   readonly estado = signal<EstadoPartida>('inicio');
   readonly mensajeError = signal('');
@@ -38,6 +40,9 @@ export class PartidaStore {
   readonly intentos = signal<Intento[]>([]);
   readonly resultados = signal<Resultado[]>([]);
   readonly ficha = signal<Ficha | null>(null);
+  /** Video del tema en YouTube: `undefined` mientras se busca, `null` si no se encontró. */
+  readonly video = signal<VideoTema | null | undefined>(undefined);
+  private temaEnCurso: Tema | null = null;
 
   readonly puntaje = computed(() => puntajeTotal(this.resultados()));
   readonly ultimoResultado = computed(() => this.resultados().at(-1) ?? null);
@@ -75,8 +80,11 @@ export class PartidaStore {
     this.paso.set(0);
     this.intentos.set([]);
     this.ficha.set(null);
+    this.video.set(undefined);
     try {
       const tema = await this.modo.siguienteTema();
+      // YouTube va en paralelo y no frena la ronda: la ficha lo muestra cuando llega.
+      void this.buscarVideo(tema);
       // El detalle trae un link de audio recién firmado (los del catálogo pueden estar vencidos).
       const detalle = await this.musica.detalleTema(tema.id).catch(() => null);
       await this.player.cargar(detalle?.preview || tema.preview);
@@ -137,6 +145,13 @@ export class PartidaStore {
     } else {
       void this.nuevaRonda();
     }
+  }
+
+  private async buscarVideo(tema: Tema): Promise<void> {
+    this.temaEnCurso = tema;
+    const video = await this.videos.buscar(tema).catch(() => null);
+    // Si mientras buscaba ya se pasó a otro tema, no pisa el video del nuevo.
+    if (this.temaEnCurso === tema) this.video.set(video);
   }
 
   private registrar(intento: Intento): void {

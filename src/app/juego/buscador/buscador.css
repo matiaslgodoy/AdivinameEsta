@@ -7,7 +7,7 @@ input {
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--borde);
-  background: #15121a;
+  background: var(--campo);
   color: var(--texto);
   outline: none;
 }
@@ -22,7 +22,7 @@ input:focus {
   list-style: none;
   margin: 0;
   padding: 4px;
-  background: #241f2b;
+  background: var(--menu);
   border: 1px solid var(--borde);
   border-radius: 10px;
   max-height: 320px;
@@ -40,7 +40,7 @@ input:focus {
 }
 .sugerencias li.resaltado,
 .sugerencias li:hover {
-  background: #3a3243;
+  background: var(--menu-hover);
 }
 .sugerencias li.vacia {
   justify-content: center;

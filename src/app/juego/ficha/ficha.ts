@@ -1,7 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { VideoTema } from '../../core/catalogo/videos-tema';
+import { numeroRedondo } from '../dificultad';
 import { Ficha as DatosFicha } from './armar-ficha';
 
-/** Año, fans y dificultad del tema que se está jugando. */
+/** Año, fans, reproducciones en YouTube y dificultad del tema que se está jugando. */
 @Component({
   selector: 'app-ficha',
   template: `
@@ -15,20 +17,23 @@ import { Ficha as DatosFicha } from './armar-ficha';
         <strong>{{ ficha().fans }}</strong>
       </div>
       <div>
+        <span>Vistas en YouTube</span>
+        <strong [class.cargando]="video() === undefined">{{ reproducciones() }}</strong>
+      </div>
+      <div>
         <span>Dificultad</span>
-        <strong [style.color]="ficha().nivel.color">
-          {{ ficha().nivel.nombre }} (par {{ ficha().nivel.par }})
-        </strong>
+        <strong [style.color]="ficha().nivel.color">{{ ficha().nivel.nombre }}</strong>
+        <small>par {{ ficha().nivel.par }}</small>
       </div>
     </section>
   `,
   styles: `
     .ficha {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      background: #241d33;
-      border: 1px solid #3a2f4d;
+      background: var(--ficha-fondo);
+      border: 1px solid var(--ficha-borde);
       border-radius: 14px;
       padding: 10px 12px;
       margin-bottom: 14px;
@@ -44,6 +49,19 @@ import { Ficha as DatosFicha } from './armar-ficha';
       color: var(--suave);
       font-size: 0.8rem;
     }
+    @media (max-width: 520px) {
+      .ficha {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 10px;
+      }
+    }
+    .ficha small {
+      color: var(--suave);
+      font-size: 0.75rem;
+    }
+    .ficha .cargando {
+      color: var(--suave);
+    }
     .ficha strong {
       font-size: 0.95rem;
       white-space: nowrap;
@@ -54,4 +72,12 @@ import { Ficha as DatosFicha } from './armar-ficha';
 })
 export class Ficha {
   readonly ficha = input.required<DatosFicha>();
+  /** `undefined` mientras se busca, `null` si no se encontró. */
+  readonly video = input<VideoTema | null | undefined>(undefined);
+
+  protected readonly reproducciones = computed(() => {
+    const video = this.video();
+    if (video === undefined) return '…';
+    return video ? numeroRedondo(video.reproducciones) : '—';
+  });
 }
