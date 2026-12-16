@@ -1,5 +1,10 @@
 <main class="contenedor">
   <header>
+    <nav class="cuenta">
+      @if (!sesion.cargando()) {
+        <a routerLink="/perfil">{{ sesion.conCuenta() ? 'Mi perfil' : 'Ingresar' }}</a>
+      }
+    </nav>
     <h1>Adivi<span>name</span>Esta</h1>
     <p class="sub">¿Cuánto sabés de rock nacional?</p>
   </header>

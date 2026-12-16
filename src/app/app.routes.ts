@@ -14,6 +14,11 @@ export const routes: Routes = [
     providers: [{ provide: MODO_JUEGO, useClass: ModoLibre }],
   },
   {
+    path: 'perfil',
+    title: 'Tu perfil · AdivinameEsta',
+    loadComponent: () => import('./perfil/perfil').then((m) => m.Perfil),
+  },
+  {
     path: 'admin',
     title: 'Backoffice · AdivinameEsta',
     canMatch: [esAdmin],

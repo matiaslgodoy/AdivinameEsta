@@ -1,0 +1,77 @@
+.contenedor {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+.volver {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--suave);
+  text-decoration: none;
+}
+.volver:hover {
+  color: var(--texto);
+}
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+p {
+  margin: 0;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+label {
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--campo);
+  color: var(--texto);
+  outline: none;
+}
+input:focus {
+  border-color: var(--acento);
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.mail {
+  color: var(--suave);
+}
+.rachas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+}
+.rachas div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px;
+}
+.rachas span {
+  color: var(--suave);
+  font-size: 0.8rem;
+}
+.rachas strong {
+  font-size: 1.6rem;
+  color: var(--acento);
+}
+.error {
+  color: var(--mal);
+}
+.centro-solo {
+  align-self: center;
+}

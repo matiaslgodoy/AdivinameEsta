@@ -1,0 +1,85 @@
+<main class="contenedor">
+  <a routerLink="/" class="volver">← Volver al juego</a>
+
+  <section class="tarjeta">
+    <h1>Tu perfil</h1>
+
+    @switch (pantalla()) {
+      @case ('cargando') {
+        <div class="spinner centro-solo"></div>
+      }
+
+      @case ('ingresar') {
+        <p>
+          Podés jugar sin cuenta. Si ingresás con tu mail, tu racha queda guardada y la ves desde
+          cualquier dispositivo.
+        </p>
+        <form (submit)="ingresar($event)">
+          <label for="mail">Tu mail</label>
+          <input
+            id="mail"
+            type="email"
+            autocomplete="email"
+            placeholder="vos@ejemplo.com"
+            required
+            [value]="mail()"
+            (input)="mail.set(valor($event))"
+          />
+          <button class="primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Mandando…' : 'Mandame el link' }}
+          </button>
+        </form>
+        <small>Sin contraseñas: te llega un link para entrar.</small>
+      }
+
+      @case ('mail-enviado') {
+        <p>
+          Listo: te mandamos un mail a <strong>{{ mail() }}</strong>. Abrí el link
+          <strong>desde este mismo navegador</strong> para entrar.
+        </p>
+        <button class="secundario" (click)="pantalla.set('ingresar')">Usar otro mail</button>
+      }
+
+      @case ('cuenta') {
+        <p class="mail">{{ sesion.usuario()?.email }}</p>
+
+        <div class="rachas">
+          <div>
+            <span>Racha actual</span>
+            <strong>{{ perfil()?.racha_actual ?? 0 }}</strong>
+          </div>
+          <div>
+            <span>Mejor racha</span>
+            <strong>{{ perfil()?.mejor_racha ?? 0 }}</strong>
+          </div>
+        </div>
+
+        <form (submit)="guardarNombre($event)">
+          <label for="nombre">Nombre visible</label>
+          <input
+            id="nombre"
+            type="text"
+            maxlength="40"
+            placeholder="Cómo querés aparecer"
+            [value]="nombre()"
+            (input)="nombre.set(valor($event))"
+          />
+          <button class="secundario" type="submit">
+            {{ guardado() ? '¡Guardado!' : 'Guardar' }}
+          </button>
+        </form>
+
+        <div class="fila">
+          @if (perfil()?.rol === 'admin') {
+            <a class="secundario" routerLink="/admin">Backoffice</a>
+          }
+          <button class="secundario" (click)="salir()">Cerrar sesión</button>
+        </div>
+      }
+    }
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </section>
+</main>
