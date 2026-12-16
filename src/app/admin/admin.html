@@ -1,0 +1,175 @@
+<main class="contenedor">
+  <a routerLink="/" class="volver">← Volver al juego</a>
+
+  <section class="tarjeta">
+    <h1>Temas del día</h1>
+    <p class="ayuda">
+      Elegí los {{ RONDAS }} temas de cada día. Si un día queda sin elegir, el juego los saca al
+      azar.
+    </p>
+
+    @switch (estado()) {
+      @case ('cargando') {
+        <div class="spinner centro-solo"></div>
+        <p class="ayuda centro-solo">Cargando el catálogo y los días elegidos…</p>
+      }
+
+      @case ('error') {
+        <p class="aviso mal">{{ error() }}</p>
+        <button class="secundario" (click)="cargar()">Reintentar</button>
+      }
+
+      @case ('listo') {
+        <ul class="agenda" aria-label="Próximos días">
+          @for (d of agenda(); track d.fecha) {
+            <li>
+              <button
+                class="dia"
+                [class.elegido]="d.fecha === fecha()"
+                [class.completo]="d.cantidad === RONDAS"
+                [attr.aria-current]="d.fecha === fecha() ? 'date' : null"
+                (click)="elegirFecha(d.fecha)"
+              >
+                <span>{{ d.fecha === hoy ? 'hoy' : fechaCorta(d.fecha) }}</span>
+                <small>{{ d.cantidad ? d.cantidad + '/' + RONDAS : 'al azar' }}</small>
+              </button>
+            </li>
+          }
+        </ul>
+
+        <label class="otra-fecha">
+          Otra fecha
+          <input
+            type="date"
+            [min]="hoy"
+            [max]="maximo"
+            [value]="fecha()"
+            (change)="elegirFecha(valor($event))"
+          />
+        </label>
+
+        <h2>
+          {{ fecha() === hoy ? 'Hoy, ' : '' }}{{ fechaLarga(fecha()) }}
+          @if (cambios()) {
+            <span class="sin-guardar">sin guardar</span>
+          }
+        </h2>
+
+        <ol class="temas">
+          @for (e of seleccion(); track e.deezerTrackId; let i = $index) {
+            <li class="tema">
+              <span class="orden">{{ i + 1 }}</span>
+              @if (e.tapa) {
+                <img [src]="e.tapa" alt="" width="48" height="48" />
+              } @else {
+                <span class="sin-tapa" aria-hidden="true">♪</span>
+              }
+              <div class="datos">
+                <strong>{{ e.titulo }}</strong>
+                <span class="suave">{{ e.artista }}</span>
+                <span class="detalles">
+                  <label>
+                    Año
+                    <input
+                      class="anio"
+                      type="number"
+                      min="1900"
+                      max="2100"
+                      placeholder="—"
+                      [attr.aria-label]="'Año de ' + e.titulo"
+                      [value]="e.anio ?? ''"
+                      (change)="cambiarAnio(i, valor($event))"
+                    />
+                  </label>
+                  @if (nivel(e.dificultad); as n) {
+                    <span [style.color]="n.color">{{ n.nombre }}</span>
+                  }
+                </span>
+                @if (repetido(e); as fechas) {
+                  <span class="repetido">⚠ También sale el {{ fechas }}</span>
+                }
+              </div>
+              <div class="acciones">
+                <div class="escuchar">
+                  <button
+                    class="secundario chico"
+                    [attr.aria-label]="'Escuchar ' + (PRIMER_PASO | segundos) + ' de ' + e.titulo"
+                    (click)="escuchar(e, PRIMER_PASO)"
+                  >
+                    {{ sonando() === e.deezerTrackId ? '■' : '▶' }} {{ PRIMER_PASO | segundos }}
+                  </button>
+                  <button
+                    class="secundario chico"
+                    [attr.aria-label]="
+                      'Escuchar ' + (DURACION_TOTAL | segundos) + ' de ' + e.titulo
+                    "
+                    (click)="escuchar(e, DURACION_TOTAL)"
+                  >
+                    {{ sonando() === e.deezerTrackId ? '■' : '▶' }} {{ DURACION_TOTAL | segundos }}
+                  </button>
+                </div>
+                <div class="ordenar">
+                  <button
+                    class="icono"
+                    aria-label="Subir"
+                    [disabled]="i === 0"
+                    (click)="mover(i, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    class="icono"
+                    aria-label="Bajar"
+                    [disabled]="i === seleccion().length - 1"
+                    (click)="mover(i, 1)"
+                  >
+                    ↓
+                  </button>
+                  <button class="icono" aria-label="Sacar" (click)="quitar(i)">✕</button>
+                </div>
+              </div>
+            </li>
+          }
+          @for (n of lugaresLibres(); track n) {
+            <li class="tema vacio">
+              <span class="orden">{{ n }}</span>
+              <span class="suave">Falta elegir</span>
+            </li>
+          }
+        </ol>
+
+        @if (!completa()) {
+          <app-buscador
+            placeholder="Buscá un tema o una banda para agregar…"
+            [opciones]="catalogo.opciones()"
+            [excluidas]="excluidas()"
+            (elegido)="agregar($event)"
+          />
+        }
+
+        @if (aviso(); as a) {
+          <p class="aviso" [class.ok]="a.tipo === 'ok'" [class.mal]="a.tipo === 'mal'">
+            {{ a.texto }}
+          </p>
+        }
+
+        <div class="botones">
+          <button class="primario" [disabled]="!puedeGuardar()" (click)="guardar()">
+            {{
+              guardando() ? 'Guardando…' : seleccion().length ? 'Guardar' : 'Guardar (sale al azar)'
+            }}
+          </button>
+          @if (cambios()) {
+            <button class="secundario" (click)="descartar()">Descartar cambios</button>
+          }
+          @if (seleccion().length) {
+            <button class="secundario" (click)="vaciar()">Vaciar día</button>
+          }
+        </div>
+        @if (seleccion().length && !completa()) {
+          <small>Para guardar tienen que ser {{ RONDAS }} temas.</small>
+        }
+      }
+    }
+  </section>
+</main>

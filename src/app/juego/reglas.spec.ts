@@ -67,10 +67,10 @@ describe('resultados', () => {
   });
 
   it('arma el texto para compartir', () => {
-    const texto = textoParaCompartir([
-      resultadoDeRonda(objetivo, 1),
-      resultadoDeRonda(objetivo, null),
-    ]);
-    expect(texto).toBe('🎸 AdivinameEsta — rock nacional\n80/300\n⬛🟩⬜⬜⬜\n🟥🟥🟥🟥🟥');
+    const texto = textoParaCompartir(
+      [resultadoDeRonda(objetivo, 1), resultadoDeRonda(objetivo, null)],
+      '2026-12-17',
+    );
+    expect(texto).toBe('🎸 AdivinameEsta 17/12 — rock nacional\n80/300\n⬛🟩⬜⬜⬜\n🟥🟥🟥🟥🟥');
   });
 });

@@ -29,7 +29,12 @@ export interface Resultado {
 
 /** Identifica un tema sin importar la versión (remaster, en vivo…): `artista|título`. */
 export function claveTema(t: Tema): string {
-  return `${normalizar(t.artista.nombre)}|${normalizarTitulo(t.titulo)}`;
+  return clave(t.titulo, t.artista.nombre);
+}
+
+/** Igual que `claveTema`, para cuando solo se tienen los textos (ej. temas guardados en la base). */
+export function clave(titulo: string, artista: string): string {
+  return `${normalizar(artista)}|${normalizarTitulo(titulo)}`;
 }
 
 /** Compara lo que eligió el jugador con el tema a adivinar. */
@@ -66,9 +71,10 @@ export function puntajeTotal(resultados: readonly Resultado[]): number {
   return resultados.reduce((total, r) => total + r.puntos, 0);
 }
 
-/** Texto para "Copiar resultado". */
-export function textoParaCompartir(resultados: readonly Resultado[]): string {
+/** Texto para "Copiar resultado". `fecha` (`AAAA-MM-DD`) es el día de la partida. */
+export function textoParaCompartir(resultados: readonly Resultado[], fecha: string): string {
   const lineas = resultados.map(cuadros);
   const maximo = RONDAS * PUNTOS[0];
-  return `🎸 AdivinameEsta — rock nacional\n${puntajeTotal(resultados)}/${maximo}\n${lineas.join('\n')}`;
+  const dia = `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
+  return `🎸 AdivinameEsta ${dia} — rock nacional\n${puntajeTotal(resultados)}/${maximo}\n${lineas.join('\n')}`;
 }

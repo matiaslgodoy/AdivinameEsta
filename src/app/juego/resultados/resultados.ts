@@ -1,7 +1,7 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { PUNTOS, RONDAS, Resultado, cuadros, puntajeTotal, textoParaCompartir } from '../reglas';
 
-/** Pantalla final de la partida. Se carga diferida (`@defer`). */
+/** Pantalla final de la partida del día. Se carga diferida (`@defer`). */
 @Component({
   selector: 'app-resultados',
   template: `
@@ -21,12 +21,10 @@ import { PUNTOS, RONDAS, Resultado, cuadros, puntajeTotal, textoParaCompartir } 
           </li>
         }
       </ul>
-      <div class="fila">
-        <button class="secundario" (click)="compartir()">
-          {{ copiado() ? '¡Copiado!' : 'Copiar resultado' }}
-        </button>
-        <button class="primario" (click)="otraPartida.emit()">Otra partida</button>
-      </div>
+      <button class="primario" (click)="compartir()">
+        {{ copiado() ? '¡Copiado!' : 'Copiar resultado' }}
+      </button>
+      <p class="manana">Para jugar más, esperá a mañana con nuevas canciones. 🎸</p>
     </section>
   `,
   styles: `
@@ -68,6 +66,10 @@ import { PUNTOS, RONDAS, Resultado, cuadros, puntajeTotal, textoParaCompartir } 
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .manana {
+      margin: 0;
+      color: var(--suave);
+    }
     .cuadros {
       font-size: 0.8rem;
       letter-spacing: 1px;
@@ -79,14 +81,15 @@ export class Resultados {
   protected readonly cuadros = cuadros;
 
   readonly resultados = input.required<Resultado[]>();
-  readonly otraPartida = output<void>();
+  /** Día de la partida (`AAAA-MM-DD`), para el texto que se comparte. */
+  readonly fecha = input.required<string>();
   protected readonly copiado = signal(false);
 
   protected readonly puntaje = computed(() => puntajeTotal(this.resultados()));
 
   protected async compartir(): Promise<void> {
     try {
-      await navigator.clipboard.writeText(textoParaCompartir(this.resultados()));
+      await navigator.clipboard.writeText(textoParaCompartir(this.resultados(), this.fecha()));
       this.copiado.set(true);
       setTimeout(() => this.copiado.set(false), 2000);
     } catch {

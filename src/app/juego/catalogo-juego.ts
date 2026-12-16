@@ -26,6 +26,10 @@ export class CatalogoJuego {
     this.artistas.set(artistas);
   }
 
+  temaPorId(id: number): Tema | undefined {
+    return this.temas().find((t) => t.id === id);
+  }
+
   /**
    * Temas de una banda, del más al menos popular, con una sola versión de cada uno
    * (la más escuchada), para no elegir dos veces el mismo tema en vivo y de estudio.

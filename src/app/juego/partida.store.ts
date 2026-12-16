@@ -2,9 +2,11 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
 import { VIDEOS_TEMA, VideoTema } from '../core/catalogo/videos-tema';
+import { hoyAR } from '../core/util/fechas';
 import { CatalogoJuego } from './catalogo-juego';
 import { Ficha, armarFicha } from './ficha/armar-ficha';
 import { MODO_JUEGO } from './modos/modo-juego';
+import { PROGRESO_DIARIO } from './progreso-diario';
 import {
   Intento,
   PASOS,
@@ -23,7 +25,11 @@ export type EstadoPartida = 'inicio' | 'cargando' | 'jugando' | 'revelado' | 'fi
 /** Duración del preview completo de Deezer. */
 const PREVIEW_COMPLETO = 30;
 
-/** Estado y flujo de una partida. Se provee en el componente `Juego`. */
+/**
+ * Estado y flujo de la partida del día. Se provee en el componente `Juego`.
+ * Hay una sola partida por día: el progreso se guarda en cada intento, así recargar
+ * la página sigue donde estaba y, al terminar, solo queda ver el resultado.
+ */
 @Injectable()
 export class PartidaStore {
   private readonly catalogo = inject(CatalogoJuego);
@@ -31,7 +37,10 @@ export class PartidaStore {
   private readonly modo = inject(MODO_JUEGO);
   private readonly player = inject(ClipPlayerService);
   private readonly videos = inject(VIDEOS_TEMA);
+  private readonly progreso = inject(PROGRESO_DIARIO);
 
+  /** Día de la partida (`AAAA-MM-DD`, Argentina). */
+  readonly fecha = signal(hoyAR());
   readonly estado = signal<EstadoPartida>('inicio');
   readonly mensajeError = signal('');
   readonly ronda = signal(0);
@@ -44,6 +53,8 @@ export class PartidaStore {
   readonly video = signal<VideoTema | null | undefined>(undefined);
   private temaEnCurso: Tema | null = null;
 
+  /** Ya empezó la partida de hoy (aunque sea un intento): el botón dice "Seguir jugando". */
+  readonly empezada = signal(false);
   readonly puntaje = computed(() => puntajeTotal(this.resultados()));
   readonly ultimoResultado = computed(() => this.resultados().at(-1) ?? null);
   readonly segundosActuales = computed(() => PASOS[this.paso()]);
@@ -56,24 +67,25 @@ export class PartidaStore {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.player.detener());
+    this.restaurar();
   }
 
+  /** Arranca (o retoma) la partida de hoy. Si ya la terminó, muestra el resultado. */
   async empezar(): Promise<void> {
-    this.resultados.set([]);
-    this.ronda.set(0);
-    this.modo.nuevaPartida();
-    if (!this.catalogo.cargado()) {
-      this.estado.set('cargando');
-      try {
-        await this.catalogo.cargar();
-      } catch (e) {
-        this.mostrarError(e);
-        return;
-      }
+    this.restaurar();
+    if (this.estado() === 'fin') return;
+    this.estado.set('cargando');
+    try {
+      await this.catalogo.cargar();
+      await this.modo.prepararPartida(this.fecha());
+    } catch (e) {
+      this.mostrarError(e);
+      return;
     }
     await this.nuevaRonda();
   }
 
+  /** Carga el tema de la ronda que sigue (la cantidad de rondas terminadas). */
   async nuevaRonda(): Promise<void> {
     this.player.detener();
     this.estado.set('cargando');
@@ -81,25 +93,33 @@ export class PartidaStore {
     this.intentos.set([]);
     this.ficha.set(null);
     this.video.set(undefined);
+    const i = this.resultados().length;
     try {
-      const tema = await this.modo.siguienteTema();
+      const { tema, anio } = await this.modo.temaDeRonda(i);
       // YouTube va en paralelo y no frena la ronda: la ficha lo muestra cuando llega.
       void this.buscarVideo(tema);
       // El detalle trae un link de audio recién firmado (los del catálogo pueden estar vencidos).
       const detalle = await this.musica.detalleTema(tema.id).catch(() => null);
       await this.player.cargar(detalle?.preview || tema.preview);
-      this.ficha.set(armarFicha(tema, this.catalogo.artistas(), detalle?.fechaLanzamiento));
+      const fecha = anio ? String(anio) : detalle?.fechaLanzamiento;
+      this.ficha.set(armarFicha(tema, this.catalogo.artistas(), fecha));
       this.objetivo.set(tema);
-      this.ronda.update((r) => r + 1);
+      this.ronda.set(i + 1);
+      // Si recargó en medio de este tema, vuelve con los intentos que ya había usado.
+      const enCurso = this.progreso.leer(this.fecha())?.enCurso;
+      if (enCurso?.ronda === i) {
+        this.paso.set(enCurso.paso);
+        this.intentos.set(enCurso.intentos);
+      }
       this.estado.set('jugando');
     } catch (e) {
       this.mostrarError(e);
     }
   }
 
-  /** Desde la pantalla de error: si falló la carga inicial, arranca de nuevo; si no, otra ronda. */
+  /** Desde la pantalla de error: vuelve a intentar desde donde quedó. */
   reintentar(): void {
-    void (this.catalogo.cargado() ? this.nuevaRonda() : this.empezar());
+    void this.empezar();
   }
 
   /** Play/pausa del fragmento actual. */
@@ -163,13 +183,35 @@ export class PartidaStore {
       this.paso.update((p) => p + 1);
       // Si estaba sonando, sigue sonando hasta el nuevo límite (sin volver a empezar).
       this.player.extender(this.segundosActuales());
+      this.guardarProgreso();
     }
   }
 
   private terminarRonda(acerto: boolean): void {
     const tema = this.objetivo()!;
     this.resultados.update((r) => [...r, resultadoDeRonda(tema, acerto ? this.paso() : null)]);
+    this.guardarProgreso(false);
     this.estado.set('revelado');
+  }
+
+  /** Lee cómo va la partida de hoy. Si ya está terminada, va directo al resultado. */
+  private restaurar(): void {
+    this.fecha.set(hoyAR());
+    const guardado = this.progreso.leer(this.fecha());
+    this.resultados.set(guardado?.resultados ?? []);
+    this.empezada.set(!!guardado);
+    this.ronda.set(this.resultados().length);
+    if (this.resultados().length >= RONDAS) this.estado.set('fin');
+  }
+
+  private guardarProgreso(conRondaEnCurso = true): void {
+    this.progreso.guardar({
+      fecha: this.fecha(),
+      resultados: this.resultados(),
+      enCurso: conRondaEnCurso
+        ? { ronda: this.resultados().length, paso: this.paso(), intentos: this.intentos() }
+        : undefined,
+    });
   }
 
   private mostrarError(e: unknown): void {

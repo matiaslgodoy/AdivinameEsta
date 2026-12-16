@@ -16,6 +16,7 @@ export class Buscador {
   readonly opciones = input.required<readonly Opcion[]>();
   /** Claves de temas que no se sugieren (los ya probados). */
   readonly excluidas = input<ReadonlySet<string>>(new Set());
+  readonly placeholder = input('Escribí el tema o la banda de rock nacional…');
   readonly elegido = output<Tema>();
 
   protected readonly consulta = signal('');
@@ -23,6 +24,7 @@ export class Buscador {
   /** Cuántas sugerencias se ven (crece de a 10 con el scroll, hasta 30). */
   private readonly visibles = signal(TANDA);
   private readonly lista = viewChild<ElementRef<HTMLUListElement>>('listaSugerencias');
+  private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
 
   private readonly coincidencias = computed(() =>
     buscarSugerencias(this.opciones(), this.consulta(), this.excluidas(), MAXIMO),
@@ -65,6 +67,9 @@ export class Buscador {
   protected elegir(tema: Tema): void {
     this.elegido.emit(tema);
     this.consulta.set('');
+    // Si se eligió antes de que la vista se actualizara, [value] sigue en '' para Angular
+    // y no borraría el texto: lo limpiamos a mano.
+    this.campo().nativeElement.value = '';
   }
 
   private cargarMas(): void {

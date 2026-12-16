@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { esAdmin } from './core/auth/es-admin.guard';
 import { Juego } from './juego/juego';
 import { MODO_JUEGO } from './juego/modos/modo-juego';
-import { ModoLibre } from './juego/modos/modo-libre';
+import { ModoDiario } from './juego/modos/modo-diario';
 
 export const routes: Routes = [
   {
@@ -11,7 +11,7 @@ export const routes: Routes = [
     title: 'AdivinameEsta · Rock nacional',
     // Es la pantalla de entrada: va en el bundle inicial para no sumar una descarga más.
     component: Juego,
-    providers: [{ provide: MODO_JUEGO, useClass: ModoLibre }],
+    providers: [{ provide: MODO_JUEGO, useClass: ModoDiario }],
   },
   {
     path: 'perfil',

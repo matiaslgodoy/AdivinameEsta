@@ -1,6 +1,7 @@
 <input
+  #campo
   type="text"
-  placeholder="Escribí el tema o la banda de rock nacional…"
+  [placeholder]="placeholder()"
   autocomplete="off"
   [value]="consulta()"
   (input)="onInput($any($event.target).value)"

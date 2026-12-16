@@ -48,7 +48,7 @@ export class DeezerCatalogo implements CatalogoMusical {
 
   async detalleTema(id: number): Promise<DetalleTema> {
     const t = await this.api.pedir<DeezerTrackDetalle>(`/track/${id}`);
-    return { preview: t.preview, fechaLanzamiento: t.release_date };
+    return { preview: t.preview, fechaLanzamiento: t.release_date, tema: aTema(t) };
   }
 
   /** Busca la banda en Deezer y elige el perfil correcto (ver `elegirArtista`). */

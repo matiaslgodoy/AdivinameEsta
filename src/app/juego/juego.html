@@ -22,8 +22,16 @@
           Escuchás un fragmento de <strong>{{ PASOS[0] | segundos }}</strong>. Si no la sacás, el
           fragmento se alarga hasta <strong>{{ DURACION_TOTAL | segundos }}</strong>.
         </p>
-        <p>{{ RONDAS }} temas por partida. Cuanto antes aciertes, más puntos.</p>
-        <button class="primario grande" (click)="partida.empezar()">¡Arrancar!</button>
+        <p>
+          Cada día hay {{ RONDAS }} temas nuevos, los mismos para todos. Cuanto antes aciertes, más
+          puntos.
+        </p>
+        <button class="primario grande" (click)="partida.empezar()">
+          {{ partida.empezada() ? 'Seguir jugando' : '¡Arrancar!' }}
+        </button>
+        @if (partida.ronda()) {
+          <small>Ya jugaste {{ partida.ronda() }} de {{ RONDAS }} temas de hoy.</small>
+        }
       </section>
     }
 
@@ -88,7 +96,7 @@
 
     @case ('fin') {
       @defer (on immediate) {
-        <app-resultados [resultados]="partida.resultados()" (otraPartida)="partida.empezar()" />
+        <app-resultados [resultados]="partida.resultados()" [fecha]="partida.fecha()" />
       } @placeholder {
         <section class="tarjeta centro"><div class="spinner"></div></section>
       }

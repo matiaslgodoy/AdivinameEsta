@@ -26,6 +26,8 @@ export interface DetalleTema {
   preview: string;
   /** Fecha `AAAA-MM-DD`, si el servicio la conoce. */
   fechaLanzamiento?: string;
+  /** El tema completo (para los temas del día que no están en el catálogo cargado). */
+  tema?: Tema;
 }
 
 export interface Catalogo {
