@@ -45,25 +45,25 @@ describe('claveTema', () => {
 
 describe('segundosDeSalto', () => {
   it('suma la diferencia hasta el siguiente fragmento', () => {
-    expect(segundosDeSalto(0)).toBe(1);
-    expect(segundosDeSalto(3)).toBe(5);
+    expect(segundosDeSalto(0)).toBe(0.5);
+    expect(segundosDeSalto(3)).toBe(10);
   });
   it('en el último intento no hay salto', () => {
-    expect(segundosDeSalto(5)).toBe(0);
+    expect(segundosDeSalto(4)).toBe(0);
   });
 });
 
 describe('resultados', () => {
   it('da los puntos según el intento', () => {
     expect(resultadoDeRonda(objetivo, 0).puntos).toBe(100);
-    expect(resultadoDeRonda(objetivo, 5).puntos).toBe(10);
+    expect(resultadoDeRonda(objetivo, 4).puntos).toBe(20);
     expect(resultadoDeRonda(objetivo, null).puntos).toBe(0);
   });
 
   it('arma los cuadritos', () => {
-    expect(cuadros(resultadoDeRonda(objetivo, 0))).toBe('🟩⬜⬜⬜⬜⬜');
-    expect(cuadros(resultadoDeRonda(objetivo, 2))).toBe('⬛⬛🟩⬜⬜⬜');
-    expect(cuadros(resultadoDeRonda(objetivo, null))).toBe('🟥🟥🟥🟥🟥🟥');
+    expect(cuadros(resultadoDeRonda(objetivo, 0))).toBe('🟩⬜⬜⬜⬜');
+    expect(cuadros(resultadoDeRonda(objetivo, 2))).toBe('⬛⬛🟩⬜⬜');
+    expect(cuadros(resultadoDeRonda(objetivo, null))).toBe('🟥🟥🟥🟥🟥');
   });
 
   it('arma el texto para compartir', () => {
@@ -71,6 +71,6 @@ describe('resultados', () => {
       resultadoDeRonda(objetivo, 1),
       resultadoDeRonda(objetivo, null),
     ]);
-    expect(texto).toBe('🎸 AdivinameEsta — rock nacional\n80/500\n⬛🟩⬜⬜⬜⬜\n🟥🟥🟥🟥🟥🟥');
+    expect(texto).toBe('🎸 AdivinameEsta — rock nacional\n80/300\n⬛🟩⬜⬜⬜\n🟥🟥🟥🟥🟥');
   });
 });

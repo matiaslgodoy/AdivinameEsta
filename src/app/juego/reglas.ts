@@ -2,11 +2,11 @@ import { Tema } from '../core/catalogo/catalogo-musical';
 import { normalizar, normalizarTitulo } from '../core/util/normalize';
 
 /** Duración (en segundos) del fragmento en cada intento. */
-export const PASOS = [1, 2, 3, 5, 10, 20] as const;
+export const PASOS = [0.5, 1, 2, 5, 15] as const;
 /** Puntos según en qué intento acertás. */
-export const PUNTOS = [100, 80, 60, 40, 20, 10] as const;
+export const PUNTOS = [100, 80, 60, 40, 20] as const;
 /** Temas por partida. */
-export const RONDAS = 5;
+export const RONDAS = 3;
 
 export const DURACION_TOTAL = PASOS[PASOS.length - 1];
 export const ULTIMO_PASO = PASOS.length - 1;

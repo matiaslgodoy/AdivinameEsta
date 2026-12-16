@@ -109,8 +109,8 @@ describe('PartidaStore', () => {
     await store.empezar();
     store.saltar();
     expect(store.paso()).toBe(1);
-    expect(store.segundosActuales()).toBe(2);
-    expect(player.extender).toHaveBeenCalledWith(2);
+    expect(store.segundosActuales()).toBe(1);
+    expect(player.extender).toHaveBeenCalledWith(1);
   });
 
   it('acertar en el segundo intento da 80 puntos', async () => {
@@ -131,10 +131,10 @@ describe('PartidaStore', () => {
     expect(store.clavesProbadas().size).toBe(1);
   });
 
-  it('después de 6 intentos fallidos la ronda se pierde', async () => {
+  it('después de 5 intentos fallidos la ronda se pierde', async () => {
     const { store } = crearStore();
     await store.empezar();
-    for (let i = 0; i < 6; i++) store.saltar();
+    for (let i = 0; i < 5; i++) store.saltar();
     expect(store.estado()).toBe('revelado');
     expect(store.ultimoResultado()?.paso).toBeNull();
   });
