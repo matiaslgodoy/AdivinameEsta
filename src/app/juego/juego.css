@@ -3,12 +3,6 @@
   margin: 0 auto;
   padding: 24px 16px 40px;
 }
-/* En pantallas angostas el botón de tema (fijo arriba a la derecha) taparía el título. */
-@media (max-width: 640px) {
-  .contenedor {
-    padding-top: 64px;
-  }
-}
 header {
   text-align: center;
   margin-bottom: 20px;
@@ -46,15 +40,4 @@ footer {
 }
 footer a {
   color: var(--suave);
-}
-
-/* En modo claro el título y el pie quedan sobre las rayas: les ponemos un velo blanco. */
-:host-context([data-tema='claro']) header,
-:host-context([data-tema='claro']) footer {
-  background: var(--velo);
-  -webkit-backdrop-filter: var(--superficie-filtro);
-  backdrop-filter: var(--superficie-filtro);
-  box-shadow: var(--superficie-sombra);
-  border-radius: 16px;
-  padding: 12px 16px;
 }

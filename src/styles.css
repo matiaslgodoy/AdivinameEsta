@@ -21,19 +21,12 @@
 }
 
 @layer base {
-  /*
-   * TEMAS. Cada tema define el mismo juego de variables; los componentes solo usan variables.
-   * - :root                    → oscuro con ornamentos azules a los costados
-   * - :root[data-tema='claro'] → claro con fondo de rayas celestes y blancas
-   * Para retocar un tema, cambiar solo su bloque. Para sumar otro: un bloque más con su
-   * data-tema y agregarlo en TemaService.
-   */
+  /* Colores del juego: los componentes solo usan estas variables. */
   :root {
-    /* Fondo de la página: color de base + imagen (en móvil y desde 768px) */
+    /* Fondo de la página: color de base + imagen */
     --fondo: #0b0d19;
     /* Imagen original ×2 (2688×1512); el centro es liso y queda detrás del juego */
     --fondo-imagen: url('/fondos/fondo-oscuro.webp');
-    --fondo-imagen-ancha: var(--fondo-imagen);
 
     /* Superficies (tarjetas, ficha, menús): azul noche translúcido */
     --tarjeta: rgb(14 18 38 / 0.84);
@@ -45,8 +38,6 @@
     --menu-hover: #1f2a58;
     --ficha-fondo: rgb(14 18 38 / 0.84);
     --ficha-borde: #2c3c80;
-    /* Velo detrás de textos sueltos sobre el fondo (título, pie); en oscuro no hace falta */
-    --velo: transparent;
 
     /* Texto: blanco azulado y gris lavanda */
     --texto: #e9edfb;
@@ -73,46 +64,6 @@
     color-scheme: dark;
   }
 
-  /* Modo claro: rayas celestes y blancas, contenido sobre tarjetas blancas translúcidas. */
-  :root[data-tema='claro'] {
-    --fondo: #8fd0f2;
-    /* Las mismas 3 rayas en todos los anchos (imagen original ×2, 1512×2688) */
-    --fondo-imagen: url('/fondos/fondo-claro.webp');
-    --fondo-imagen-ancha: var(--fondo-imagen);
-
-    --tarjeta: rgb(255 255 255 / 0.88);
-    --superficie-filtro: blur(8px) saturate(1.1);
-    --superficie-sombra: 0 8px 24px rgb(16 56 98 / 0.18);
-    --borde: #c3dcef;
-    --campo: #ffffff;
-    --menu: #ffffff;
-    --menu-hover: #e3f2fb;
-    --ficha-fondo: rgb(255 255 255 / 0.88);
-    --ficha-borde: #c3dcef;
-    --velo: rgb(255 255 255 / 0.82);
-
-    --texto: #10243a;
-    --suave: #475569;
-
-    /* Celestes de las rayas: #2F7BC0 oscuro, #74ACDF bandera, #8FD0F2 claro.
-       El acento es un poco más oscuro que #2F7BC0 para que el texto blanco pase AA. */
-    --acento: #2667a6;
-    --sobre-acento: #ffffff;
-    --ok: #1e7d43;
-    --mal: #b3261e;
-    --casi: #8a6500;
-    --barra: #d6e8f6;
-    --barra-desbloqueada: #74acdf;
-    --sombra: rgb(16 56 98 / 0.25);
-
-    --dificultad-1: #1e7d43;
-    --dificultad-2: #4f7d12;
-    --dificultad-3: #8a6500;
-    --dificultad-4: #b45309;
-    --dificultad-5: #b3261e;
-
-    color-scheme: light;
-  }
 
   * {
     box-sizing: border-box;
@@ -146,11 +97,6 @@
     z-index: -1;
     background: var(--fondo-imagen) center / cover no-repeat;
     pointer-events: none;
-  }
-  @media (min-width: 768px) {
-    body::before {
-      background-image: var(--fondo-imagen-ancha);
-    }
   }
   button,
   input,

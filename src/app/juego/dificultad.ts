@@ -2,7 +2,7 @@ export interface Nivel {
   nombre: string;
   /** Intento en el que "debería" salir, como en el par del golf. */
   par: number;
-  /** Variable CSS del tema (cambia en modo claro para que se lea sobre blanco). */
+  /** Variable CSS definida en styles.css. */
   color: string;
 }
 

@@ -6,23 +6,7 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <script>
-    /* Aplica el tema antes de que cargue Angular para que no parpadee (ver TemaService). */
-    try {
-      var t = localStorage.getItem('adiviname-esta:tema');
-      if (t !== 'claro' && t !== 'oscuro') {
-        t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
-      }
-      document.documentElement.dataset.tema = t;
-      /* Precarga la imagen de fondo del tema elegido. */
-      var l = document.createElement('link');
-      l.rel = 'preload';
-      l.as = 'image';
-      l.type = 'image/webp';
-      l.href = '/fondos/fondo-' + t + '.webp';
-      document.head.appendChild(l);
-    } catch (e) {}
-  </script>
+  <link rel="preload" as="image" type="image/webp" href="/fondos/fondo-oscuro.webp">
 </head>
 <body>
   <app-root></app-root>
