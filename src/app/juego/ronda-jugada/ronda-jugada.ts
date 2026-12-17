@@ -39,7 +39,7 @@ import { SegundosPipe } from '../segundos.pipe';
           Escuchalo en Deezer ↗
         </a>
         <a class="secundario" [href]="linkYoutube()" target="_blank" rel="noopener">
-          Buscalo en YouTube ↗
+          Miralo en YouTube ↗
         </a>
       </div>
     </section>

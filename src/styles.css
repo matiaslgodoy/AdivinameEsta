@@ -83,6 +83,13 @@
     margin: 0;
     min-height: 100%;
   }
+  /*
+   * Reserva siempre el lugar de la barra de scroll: si no, cuando algo alarga la página
+   * (como el desplegable del buscador) aparece la barra y todo se corre a la izquierda.
+   */
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     background-color: var(--fondo);
     color: var(--texto);
