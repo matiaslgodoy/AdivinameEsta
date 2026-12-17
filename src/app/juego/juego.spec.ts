@@ -23,7 +23,7 @@ describe('Juego', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('Adivin');
-    expect(el.querySelector('.cuenta a')?.textContent).toContain('Ingresar');
-    expect(el.querySelector('button')?.textContent).toContain('¡Arrancar!');
+    expect(el.querySelector('.cuenta button')?.getAttribute('aria-label')).toBe('Ingresar');
+    expect(el.querySelector('.tarjeta button')?.textContent).toContain('¡Arrancar!');
   });
 });

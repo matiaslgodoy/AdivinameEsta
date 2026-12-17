@@ -1,0 +1,106 @@
+.portada {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: clamp(28px, 8vh, 96px);
+}
+.cuenta {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+h1 {
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  margin: 0;
+  letter-spacing: -1px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+h1 span span {
+  color: var(--acento);
+}
+/* Igual que en el juego: el mate reemplaza la última "A" y apoya en la línea base. */
+h1 .mate {
+  color: var(--acento);
+  width: 1.067em;
+  height: 1.067em;
+  margin-left: -0.06em;
+  vertical-align: -0.05em;
+}
+.sub {
+  color: var(--suave);
+  margin: 4px 0 0;
+}
+
+/*
+ * Grilla de juegos: columnas de 260–340 px que entran solas según el ancho (1 en el celu,
+ * 2 o 3 en la compu). Centrada, así con un solo juego la tarjeta no se estira de punta a punta.
+ */
+.juegos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 340px));
+  justify-content: center;
+  gap: 20px;
+}
+
+.juego {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 20px 20px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--texto);
+  background: var(--tarjeta);
+  -webkit-backdrop-filter: var(--superficie-filtro);
+  backdrop-filter: var(--superficie-filtro);
+  box-shadow: var(--superficie-sombra);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+.juego:hover {
+  transform: translateY(-3px);
+  border-color: var(--acento);
+}
+.juego:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .juego {
+    transition: none;
+  }
+  .juego:hover {
+    transform: none;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.ilustracion {
+  color: var(--acento);
+  font-size: 104px;
+  line-height: 0;
+  filter: drop-shadow(0 6px 14px rgb(91 141 239 / 0.35));
+}
+.juego p {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.95rem;
+}

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Sesion } from '../core/auth/sesion';
+import { MenuUsuario } from '../core/auth/menu-usuario';
 import { Mate } from '../core/marca/mate';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { Buscador } from './buscador/buscador';
@@ -18,6 +18,7 @@ import { SegundosPipe } from './segundos.pipe';
 @Component({
   selector: 'app-juego',
   imports: [
+    RouterLink,
     Mate,
     Buscador,
     Ficha,
@@ -25,7 +26,7 @@ import { SegundosPipe } from './segundos.pipe';
     Reproductor,
     Resultados,
     Revelado,
-    RouterLink,
+    MenuUsuario,
     SegundosPipe,
   ],
   providers: [PartidaStore],
@@ -34,7 +35,6 @@ import { SegundosPipe } from './segundos.pipe';
 })
 export class Juego {
   protected readonly partida = inject(PartidaStore);
-  protected readonly sesion = inject(Sesion);
   protected readonly player = inject(ClipPlayerService);
   protected readonly catalogo = inject(CatalogoJuego);
 

@@ -44,6 +44,14 @@ button[disabled] {
   opacity: 0.6;
   cursor: default;
 }
+.quien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quien img {
+  border-radius: 50%;
+}
 .mail {
   color: var(--suave);
 }

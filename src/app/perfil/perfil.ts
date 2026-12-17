@@ -1,13 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BotonGoogle } from '../core/auth/boton-google';
 import { Perfil as DatosPerfil, Sesion } from '../core/auth/sesion';
 
-type Pantalla = 'cargando' | 'ingresar' | 'mail-enviado' | 'cuenta';
+type Pantalla = 'cargando' | 'ingresar' | 'cuenta';
 
-/** Ingreso opcional con mail y datos del jugador. Se carga diferido (ruta /perfil). */
+/** Cuenta opcional (con Google) y datos del jugador. Se carga diferido (ruta /perfil). */
 @Component({
   selector: 'app-perfil',
-  imports: [RouterLink],
+  imports: [RouterLink, BotonGoogle],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })
@@ -16,36 +17,18 @@ export class Perfil implements OnInit {
 
   protected readonly pantalla = signal<Pantalla>('cargando');
   protected readonly perfil = signal<DatosPerfil | null>(null);
-  protected readonly mail = signal('');
   protected readonly nombre = signal('');
   protected readonly error = signal('');
-  protected readonly enviando = signal(false);
   protected readonly guardado = signal(false);
 
   async ngOnInit(): Promise<void> {
     try {
-      // Acá sí cargamos Supabase siempre: también procesa el link del mail (?code=…).
+      // Acá sí cargamos Supabase siempre: también procesa la vuelta de Google (?code=…).
       await this.sesion.conectar();
       await this.mostrar();
     } catch (e) {
       this.mostrarError(e);
       this.pantalla.set('ingresar');
-    }
-  }
-
-  protected async ingresar(ev: Event): Promise<void> {
-    ev.preventDefault();
-    const mail = this.mail().trim();
-    if (!mail) return;
-    this.error.set('');
-    this.enviando.set(true);
-    try {
-      await this.sesion.ingresarConMail(mail);
-      this.pantalla.set('mail-enviado');
-    } catch (e) {
-      this.mostrarError(e);
-    } finally {
-      this.enviando.set(false);
     }
   }
 
@@ -80,7 +63,8 @@ export class Perfil implements OnInit {
     }
     const perfil = await this.sesion.perfil();
     this.perfil.set(perfil);
-    this.nombre.set(perfil?.nombre ?? '');
+    // Si todavía no eligió un nombre visible, le sugiere el de Google.
+    this.nombre.set(perfil?.nombre ?? this.sesion.usuario()?.nombre ?? '');
     this.pantalla.set('cuenta');
   }
 

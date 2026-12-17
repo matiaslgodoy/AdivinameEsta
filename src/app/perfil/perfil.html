@@ -1,5 +1,5 @@
 <main class="contenedor">
-  <a routerLink="/" class="volver">← Volver al juego</a>
+  <a routerLink="/" class="volver">← Volver al inicio</a>
 
   <section class="tarjeta">
     <h1>Tu perfil</h1>
@@ -11,37 +11,19 @@
 
       @case ('ingresar') {
         <p>
-          Podés jugar sin cuenta. Si ingresás con tu mail, tu racha queda guardada y la ves desde
+          Podés jugar sin cuenta. Si ingresás con Google, tu racha queda guardada y la ves desde
           cualquier dispositivo.
         </p>
-        <form (submit)="ingresar($event)">
-          <label for="mail">Tu mail</label>
-          <input
-            id="mail"
-            type="email"
-            autocomplete="email"
-            placeholder="vos@ejemplo.com"
-            required
-            [value]="mail()"
-            (input)="mail.set(valor($event))"
-          />
-          <button class="primario" type="submit" [disabled]="enviando()">
-            {{ enviando() ? 'Mandando…' : 'Mandame el link' }}
-          </button>
-        </form>
-        <small>Sin contraseñas: te llega un link para entrar.</small>
-      }
-
-      @case ('mail-enviado') {
-        <p>
-          Listo: te mandamos un mail a <strong>{{ mail() }}</strong>. Abrí el link
-          <strong>desde este mismo navegador</strong> para entrar.
-        </p>
-        <button class="secundario" (click)="pantalla.set('ingresar')">Usar otro mail</button>
+        <app-boton-google />
       }
 
       @case ('cuenta') {
-        <p class="mail">{{ sesion.usuario()?.email }}</p>
+        <div class="quien">
+          @if (sesion.usuario()?.foto; as foto) {
+            <img [src]="foto" alt="" referrerpolicy="no-referrer" width="48" height="48" />
+          }
+          <p class="mail">{{ sesion.usuario()?.email }}</p>
+        </div>
 
         <div class="rachas">
           <div>

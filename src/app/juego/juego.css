@@ -10,17 +10,27 @@ header {
 }
 .cuenta {
   display: flex;
-  justify-content: flex-end;
-  min-height: 1.4em;
+  justify-content: space-between;
   margin-bottom: 4px;
-  font-size: 0.9rem;
 }
-.cuenta a {
-  color: var(--suave);
-  text-decoration: none;
-}
-.cuenta a:hover {
+/* Volver a la portada: redondo como el botón de la cuenta, del otro lado. */
+.inicio {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
   color: var(--texto);
+}
+.inicio:hover {
+  filter: brightness(1.15);
+}
+.inicio svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
 }
 h1 {
   font-size: 2.4rem;

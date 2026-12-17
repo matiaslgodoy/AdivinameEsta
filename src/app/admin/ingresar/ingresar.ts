@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { CampoContrasena } from '../../core/auth/campo-contrasena';
 import { Sesion } from '../../core/auth/sesion';
+import { errorDeContrasena, errorDeMail } from '../../core/auth/validar-credenciales';
 
 /**
  * Ingreso al backoffice con mail y contraseña. Solo sirve para la cuenta admin (creada a mano
@@ -8,7 +10,7 @@ import { Sesion } from '../../core/auth/sesion';
  */
 @Component({
   selector: 'app-ingresar-admin',
-  imports: [RouterLink],
+  imports: [RouterLink, CampoContrasena],
   templateUrl: './ingresar.html',
   styleUrl: '../../perfil/perfil.css',
 })
@@ -36,8 +38,9 @@ export class IngresarAdmin implements OnInit {
   protected async ingresar(ev: Event): Promise<void> {
     ev.preventDefault();
     const mail = this.mail().trim();
-    if (!mail || !this.contrasena()) return;
-    this.error.set('');
+    const invalido = errorDeMail(mail) ?? errorDeContrasena(this.contrasena());
+    this.error.set(invalido ?? '');
+    if (invalido) return;
     this.enviando.set(true);
     try {
       await this.sesion.ingresarConContrasena(mail, this.contrasena());

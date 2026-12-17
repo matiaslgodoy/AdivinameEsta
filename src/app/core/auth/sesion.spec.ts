@@ -1,5 +1,5 @@
 import { CLAVE_SESION } from '../supabase/supabase';
-import { haySesionPendiente } from './sesion';
+import { errorAlVolver, haySesionPendiente } from './sesion';
 
 const almacen = (datos: Record<string, string>) => ({ getItem: (k: string) => datos[k] ?? null });
 
@@ -14,11 +14,29 @@ describe('haySesionPendiente', () => {
     );
   });
 
-  it('lo carga al volver del link del mail', () => {
-    expect(haySesionPendiente(almacen({}), 'http://localhost:4200/perfil?code=abc')).toBe(true);
+  it('lo carga al volver de Google', () => {
+    expect(haySesionPendiente(almacen({}), 'http://localhost:4200/?code=abc')).toBe(true);
   });
 
   it('usa la clave con la que supabase-js guarda la sesión', () => {
     expect(CLAVE_SESION).toBe('sb-kbpqsvtxdjucxieffkwy-auth-token');
+  });
+});
+
+describe('errorAlVolver', () => {
+  it('no hay error en una vuelta normal', () => {
+    expect(errorAlVolver('http://localhost:4200/?code=abc')).toBeNull();
+  });
+
+  it('avisa si se canceló en Google', () => {
+    expect(errorAlVolver('http://localhost:4200/?error=access_denied')).toBe(
+      'Cancelaste el ingreso con Google.',
+    );
+  });
+
+  it('avisa de cualquier otro error', () => {
+    expect(errorAlVolver('http://localhost:4200/?error=server_error&error_description=x')).toMatch(
+      /No pudimos ingresarte/,
+    );
   });
 });

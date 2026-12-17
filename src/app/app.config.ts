@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withPreloading } from '@angular/router';
+import { PrecargaMarcada } from './core/util/precarga-marcada';
 import { routes } from './app.routes';
 import { CATALOGO_MUSICAL } from './core/catalogo/catalogo-musical';
 import { CATALOGO_PUBLICADO } from './core/catalogo/catalogo-publicado';
@@ -16,7 +17,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withFetch()),
-    provideRouter(routes),
+    provideRouter(routes, withPreloading(PrecargaMarcada)),
     { provide: CATALOGO_MUSICAL, useExisting: DeezerCatalogo },
     { provide: CATALOGO_PUBLICADO, useExisting: SupabaseCatalogoPublicado },
     { provide: VIDEOS_TEMA, useExisting: YoutubeVideos },

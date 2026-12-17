@@ -1,0 +1,25 @@
+<main class="portada">
+  <header>
+    <nav class="cuenta" aria-label="Tu cuenta">
+      <app-menu-usuario />
+    </nav>
+    <h1 aria-label="AdivinameEsta">
+      <span aria-hidden="true">Adivi<span>name</span>Est<app-mate class="mate" /></span>
+    </h1>
+    <p class="sub">Juegos para adivinar, uno nuevo cada día</p>
+  </header>
+
+  <ul class="juegos" aria-label="Juegos">
+    @for (juego of juegos; track juego.ruta) {
+      <li>
+        <a class="juego" [routerLink]="['/', juego.ruta]">
+          <h2>{{ juego.titulo }}</h2>
+          <span class="ilustracion">
+            <ng-container *ngComponentOutlet="juego.ilustracion" />
+          </span>
+          <p>{{ juego.bajada }}</p>
+        </a>
+      </li>
+    }
+  </ul>
+</main>
