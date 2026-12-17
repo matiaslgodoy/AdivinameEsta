@@ -1,5 +1,6 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Sesion } from '../core/auth/sesion';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
 import { TEMAS_DEL_DIA, TemaDelDia } from '../core/temas-del-dia/temas-del-dia';
@@ -37,6 +38,8 @@ export class Admin implements OnDestroy {
   private readonly musica = inject(CATALOGO_MUSICAL);
   protected readonly catalogo = inject(CatalogoJuego);
   protected readonly player = inject(ClipPlayerService);
+  private readonly sesion = inject(Sesion);
+  private readonly router = inject(Router);
 
   protected readonly RONDAS = RONDAS;
   protected readonly PRIMER_PASO = PASOS[0];
@@ -80,6 +83,12 @@ export class Admin implements OnDestroy {
 
   constructor() {
     void this.cargar();
+  }
+
+  protected async salir(): Promise<void> {
+    this.player.detener();
+    await this.sesion.cerrarSesion();
+    await this.router.navigateByUrl('/');
   }
 
   ngOnDestroy(): void {

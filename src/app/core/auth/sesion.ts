@@ -70,6 +70,18 @@ export class Sesion {
     if (error) throw traducir(error);
   }
 
+  /**
+   * Ingreso con mail y contraseña: solo para el admin (los jugadores usan el link por mail).
+   * La cuenta se crea a mano en el panel de Supabase; desde la app no se pueden crear.
+   */
+  async ingresarConContrasena(email: string, contrasena: string): Promise<void> {
+    await this.conectar();
+    const sb = await this.supabase.obtener();
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: contrasena });
+    if (error) throw traducir(error);
+    this.usuario.set(aUsuario(data.user));
+  }
+
   /** Crea una sesión anónima si no hay ninguna (para guardar progreso sin cuenta). */
   async asegurarSesion(): Promise<Usuario> {
     await this.conectar();
@@ -118,6 +130,9 @@ function aUsuario(user: User | null | undefined): Usuario | null {
 function traducir(error: { message: string; code?: string; status?: number }): Error {
   if (error.status === 429 || error.code === 'over_email_send_rate_limit') {
     return new Error('Mandamos demasiados mails seguidos. Probá de nuevo en un rato.');
+  }
+  if (error.code === 'invalid_credentials') {
+    return new Error('Mail o contraseña incorrectos.');
   }
   if (error.code === 'email_address_invalid' || error.code === 'validation_failed') {
     return new Error('Ese mail no parece válido.');

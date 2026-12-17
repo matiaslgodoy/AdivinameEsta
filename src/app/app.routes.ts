@@ -19,6 +19,12 @@ export const routes: Routes = [
     loadComponent: () => import('./perfil/perfil').then((m) => m.Perfil),
   },
   {
+    // Va antes que 'admin' para que no lo frene el guard.
+    path: 'admin/ingresar',
+    title: 'Ingresar al backoffice · AdivinameEsta',
+    loadComponent: () => import('./admin/ingresar/ingresar').then((m) => m.IngresarAdmin),
+  },
+  {
     path: 'admin',
     title: 'Backoffice · AdivinameEsta',
     canMatch: [esAdmin],
