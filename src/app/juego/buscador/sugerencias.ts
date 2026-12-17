@@ -36,7 +36,7 @@ export function buscarSugerencias(
   opciones: readonly Opcion[],
   consulta: string,
   excluidas: ReadonlySet<string>,
-  maximo: number,
+  maximo = Infinity,
 ): Tema[] {
   const q = normalizar(consulta);
   if (q.length < 2) return [];

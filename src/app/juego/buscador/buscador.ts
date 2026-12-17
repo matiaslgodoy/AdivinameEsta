@@ -2,9 +2,8 @@ import { Component, ElementRef, computed, input, output, signal, viewChild } fro
 import { Tema } from '../../core/catalogo/catalogo-musical';
 import { Opcion, buscarSugerencias } from './sugerencias';
 
-/** Resultados que se muestran por tanda y tope total de la lista. */
+/** Resultados que se muestran por tanda (al scrollear se suman más, sin tope). */
 const TANDA = 10;
-const MAXIMO = 30;
 
 /** Input con autocompletado para elegir un tema del catálogo. */
 @Component({
@@ -21,13 +20,13 @@ export class Buscador {
 
   protected readonly consulta = signal('');
   protected readonly resaltado = signal(0);
-  /** Cuántas sugerencias se ven (crece de a 10 con el scroll, hasta 30). */
+  /** Cuántas sugerencias se ven (crece de a 10 con el scroll, hasta mostrar todas). */
   private readonly visibles = signal(TANDA);
   private readonly lista = viewChild<ElementRef<HTMLUListElement>>('listaSugerencias');
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
 
   private readonly coincidencias = computed(() =>
-    buscarSugerencias(this.opciones(), this.consulta(), this.excluidas(), MAXIMO),
+    buscarSugerencias(this.opciones(), this.consulta(), this.excluidas()),
   );
   protected readonly sugerencias = computed(() => this.coincidencias().slice(0, this.visibles()));
   protected readonly mostrarLista = computed(() => this.consulta().trim().length >= 2);
@@ -74,7 +73,7 @@ export class Buscador {
 
   private cargarMas(): void {
     if (this.visibles() < this.coincidencias().length) {
-      this.visibles.update((v) => Math.min(v + TANDA, MAXIMO));
+      this.visibles.update((v) => v + TANDA);
     }
   }
 

@@ -3,6 +3,8 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { CATALOGO_MUSICAL } from './core/catalogo/catalogo-musical';
+import { CATALOGO_PUBLICADO } from './core/catalogo/catalogo-publicado';
+import { SupabaseCatalogoPublicado } from './core/catalogo/supabase-catalogo-publicado';
 import { VIDEOS_TEMA } from './core/catalogo/videos-tema';
 import { DeezerCatalogo } from './core/deezer/deezer-catalogo';
 import { SupabaseTemasDelDia } from './core/temas-del-dia/supabase-temas-del-dia';
@@ -15,6 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     provideRouter(routes),
     { provide: CATALOGO_MUSICAL, useExisting: DeezerCatalogo },
+    { provide: CATALOGO_PUBLICADO, useExisting: SupabaseCatalogoPublicado },
     { provide: VIDEOS_TEMA, useExisting: YoutubeVideos },
     { provide: TEMAS_DEL_DIA, useExisting: SupabaseTemasDelDia },
   ],

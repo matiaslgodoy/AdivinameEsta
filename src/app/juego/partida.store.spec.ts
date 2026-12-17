@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { temaDePrueba } from '../../testing/temas-de-prueba';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { CATALOGO_MUSICAL, CatalogoMusical, Tema } from '../core/catalogo/catalogo-musical';
+import { CATALOGO_PUBLICADO } from '../core/catalogo/catalogo-publicado';
 import { VIDEOS_TEMA, VideoTema, VideosDeTemas } from '../core/catalogo/videos-tema';
 import { hoyAR } from '../core/util/fechas';
 import { MODO_JUEGO, ModoJuego } from './modos/modo-juego';
@@ -61,6 +62,7 @@ function crearStore(
       PartidaStore,
       { provide: MODO_JUEGO, useValue: modo },
       { provide: CATALOGO_MUSICAL, useValue: musica },
+      { provide: CATALOGO_PUBLICADO, useValue: { leer: async () => null } },
       { provide: ClipPlayerService, useValue: player },
       { provide: VIDEOS_TEMA, useValue: { buscar: buscarVideo } satisfies VideosDeTemas },
       { provide: PROGRESO_DIARIO, useValue: progreso },

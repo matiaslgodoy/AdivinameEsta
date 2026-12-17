@@ -6,6 +6,7 @@ import {
   DetalleTema,
   Tema,
 } from '../catalogo/catalogo-musical';
+import { CatalogoCompacto, compactar, expandir } from '../catalogo/compactar';
 import { guardarCache, leerCache } from '../util/cache-local';
 import { limpiarTitulo } from '../util/normalize';
 import { DeezerApi } from './deezer-api';
@@ -15,10 +16,16 @@ import { elegirArtista } from './elegir-artista';
 /** Cuántas consultas se lanzan juntas al armar el catálogo (para no pasarse de la cuota). */
 const TANDA = 5;
 
-const CLAVE_CACHE = 'adiviname-esta:catalogo:v4';
+const CLAVE_CACHE = 'adiviname-esta:catalogo:v6';
+/** Versiones viejas de la caché que se borran para liberar lugar en localStorage. */
+const CLAVES_VIEJAS = [
+  'adiviname-esta:catalogo:v4',
+  'adiviname-esta:catalogo:v5',
+  'adiviname-esta:catalogo-publicado:v1',
+];
 const DURACION_CACHE_MS = 24 * 60 * 60 * 1000;
 
-interface CatalogoGuardado extends Catalogo {
+interface CatalogoGuardado extends CatalogoCompacto {
   /** La lista de bandas con la que se armó, para invalidar si cambia. */
   nombres: string[];
 }
@@ -33,16 +40,21 @@ export class DeezerCatalogo implements CatalogoMusical {
    * recargar la página no vuelva a hacer ~60 consultas. Los previews se piden frescos
    * con `detalleTema` (las URLs de audio vencen).
    */
-  async cargarCatalogo(nombres: readonly string[]): Promise<Catalogo> {
-    const guardado = leerCache<CatalogoGuardado>(CLAVE_CACHE, DURACION_CACHE_MS);
-    if (guardado && mismaLista(guardado.nombres, nombres)) {
-      return { artistas: guardado.artistas, temas: guardado.temas };
-    }
+  async cargarCatalogo(
+    nombres: readonly string[],
+    { fresco = false }: { fresco?: boolean } = {},
+  ): Promise<Catalogo> {
+    const guardado = fresco ? null : leerCache<CatalogoGuardado>(CLAVE_CACHE, DURACION_CACHE_MS);
+    if (guardado && mismaLista(guardado.nombres, nombres)) return expandir(guardado);
 
     const artistas = await enTandas(nombres, (n) => this.buscarArtista(n));
     const ids = [...new Set(artistas.map((a) => a.id))];
     const temas = (await enTandas(ids, (id) => this.temasPopulares(id))).flat();
-    guardarCache<CatalogoGuardado>(CLAVE_CACHE, { nombres: [...nombres], artistas, temas });
+    borrarCachesViejas();
+    guardarCache<CatalogoGuardado>(CLAVE_CACHE, {
+      nombres: [...nombres],
+      ...compactar({ artistas, temas }),
+    });
     return { artistas, temas };
   }
 
@@ -59,13 +71,22 @@ export class DeezerCatalogo implements CatalogoMusical {
   }
 
   /**
-   * Temas más escuchados de la banda que tienen preview disponible.
+   * Temas más escuchados de la banda que tienen preview disponible: los 100 que da Deezer
+   * (su tope para el top de un artista), así el buscador cubre bastante más que los clásicos.
    * El top de Deezer incluye colaboraciones de otros artistas (ej. "Lamento Boliviano"
    * de Hombres G en el de Los Enanitos Verdes): nos quedamos solo con los de la banda.
    */
   private async temasPopulares(artistId: number): Promise<Tema[]> {
-    const temas = await this.api.listar<DeezerTrack>(`/artist/${artistId}/top`, { limit: 50 });
+    const temas = await this.api.listar<DeezerTrack>(`/artist/${artistId}/top`, { limit: 100 });
     return temas.filter((t) => t.readable && !!t.preview && t.artist.id === artistId).map(aTema);
+  }
+}
+
+function borrarCachesViejas(): void {
+  try {
+    for (const clave of CLAVES_VIEJAS) localStorage.removeItem(clave);
+  } catch {
+    /* localStorage bloqueado: no importa */
   }
 }
 

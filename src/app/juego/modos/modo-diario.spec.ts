@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { temaDePrueba } from '../../../testing/temas-de-prueba';
 import { CATALOGO_MUSICAL, CatalogoMusical } from '../../core/catalogo/catalogo-musical';
+import { CATALOGO_PUBLICADO } from '../../core/catalogo/catalogo-publicado';
 import { TEMAS_DEL_DIA, TemaDelDia, TemasDelDiaRepo } from '../../core/temas-del-dia/temas-del-dia';
 import { CatalogoJuego } from '../catalogo-juego';
 import { elegirAlAzarDelDia } from './azar-del-dia';
@@ -32,6 +33,7 @@ async function crearModo(
     providers: [
       ModoDiario,
       { provide: CATALOGO_MUSICAL, useValue: musica },
+      { provide: CATALOGO_PUBLICADO, useValue: { leer: async () => null } },
       { provide: TEMAS_DEL_DIA, useValue: { delDia } as Partial<TemasDelDiaRepo> },
     ],
   });
@@ -58,6 +60,9 @@ describe('ModoDiario', () => {
     );
     await modo.prepararPartida(HOY);
     expect((await modo.temaDeRonda(0)).tema).toBe(deFuera);
+    // Y se suma al buscador: si no, no habría forma de adivinarlo.
+    const opciones = TestBed.inject(CatalogoJuego).opciones();
+    expect(opciones.some((o) => o.tema.id === 999)).toBe(true);
   });
 
   it('sin selección del admin, sale al azar del día (igual para todos)', async () => {

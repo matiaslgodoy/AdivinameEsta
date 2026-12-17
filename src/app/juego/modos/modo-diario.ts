@@ -51,9 +51,12 @@ export class ModoDiario implements ModoJuego {
     ]);
     if (elegidos.length === RONDAS) {
       try {
-        return await Promise.all(
+        const temas = await Promise.all(
           elegidos.map(async (e) => ({ tema: await this.buscar(e.deezerTrackId), anio: e.anio })),
         );
+        // Si alguno no estaba en el catálogo, se suma al buscador: si no, no se podría adivinar.
+        this.catalogo.asegurar(temas.map((t) => t.tema));
+        return temas;
       } catch (e) {
         console.warn('Un tema del día no está disponible en Deezer; salen al azar.', e);
       }

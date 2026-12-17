@@ -1,19 +1,21 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, isDevMode } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { SUPABASE_URL } from '../supabase/supabase';
 import { DeezerError, DeezerList } from './deezer-tipos';
 
 /**
  * Cliente HTTP de la API pública de Deezer (sin login).
- * En local pasa por el proxy de `ng serve` (/deezer → https://api.deezer.com)
- * porque la API no permite llamadas directas desde el navegador (CORS).
+ * La API no permite llamadas directas desde el navegador (CORS), así que pasa por un proxy:
+ * en local el de `ng serve` (/deezer → https://api.deezer.com); publicado, la Edge Function
+ * `deezer` de Supabase, que además cachea las respuestas (ver supabase/functions/deezer).
  *
  * Se encarga solo de la cuota: Deezer permite ~50 consultas cada 5 s por IP.
  */
 @Injectable({ providedIn: 'root' })
 export class DeezerApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/deezer';
+  private readonly base = isDevMode() ? '/deezer' : `${SUPABASE_URL}/functions/v1/deezer`;
 
   // Nos quedamos en 40 por ventana para tener margen.
   private static readonly MAX_POR_VENTANA = 40;

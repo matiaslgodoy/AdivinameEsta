@@ -7,7 +7,7 @@ import { TEMAS_DEL_DIA, TemaDelDia } from '../core/temas-del-dia/temas-del-dia';
 import { fechaCorta, fechaLarga, hoyAR, sumarDias } from '../core/util/fechas';
 import { Buscador } from '../juego/buscador/buscador';
 import { CatalogoJuego } from '../juego/catalogo-juego';
-import { NIVELES, calcularDificultad } from '../juego/dificultad';
+import { NIVELES, calcularDificultad, numeroRedondo } from '../juego/dificultad';
 import { DURACION_TOTAL, PASOS, RONDAS, clave } from '../juego/reglas';
 import { SegundosPipe } from '../juego/segundos.pipe';
 import {
@@ -19,6 +19,7 @@ import {
   otrasFechas,
   sePuedeGuardar,
 } from './agenda';
+import { leerBandas } from './bandas';
 
 /** Días que se ven en la agenda (desde hoy). */
 const DIAS_AGENDA = 14;
@@ -81,6 +82,21 @@ export class Admin implements OnDestroy {
     () => new Set(this.seleccion().map((e) => clave(e.titulo, e.artista))),
   );
 
+  /** Editor del catálogo: una banda por renglón. */
+  protected readonly textoBandas = signal('');
+  protected readonly actualizandoCatalogo = signal(false);
+  protected readonly avisoCatalogo = signal<{ tipo: 'ok' | 'mal'; texto: string } | null>(null);
+  private readonly bandasEscritas = computed(() => leerBandas(this.textoBandas()));
+  protected readonly cantidadBandas = computed(() => this.bandasEscritas().length);
+  protected readonly bandasCambiadas = computed(
+    () => this.bandasEscritas().join('\n') !== this.catalogo.bandas().join('\n'),
+  );
+  /** Bandas del catálogo con sus fans en Deezer, para revisar que haya tomado el perfil correcto. */
+  protected readonly artistasDelCatalogo = computed(() =>
+    [...this.catalogo.artistas()].sort((a, b) => b.fans - a.fans),
+  );
+  protected readonly numeroRedondo = numeroRedondo;
+
   constructor() {
     void this.cargar();
   }
@@ -99,6 +115,7 @@ export class Admin implements OnDestroy {
     this.estado.set('cargando');
     try {
       await Promise.all([this.catalogo.cargar(), this.recargarGuardados()]);
+      this.textoBandas.set(this.catalogo.bandas().join('\n'));
       this.mostrarDia(this.fecha());
       this.estado.set('listo');
     } catch (e) {
@@ -208,6 +225,44 @@ export class Admin implements OnDestroy {
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  /**
+   * Arma el catálogo con Deezer (unas 60 consultas, una sola vez) y lo publica en la base:
+   * desde ahí los jugadores lo leen sin consultar a Deezer.
+   */
+  protected async actualizarCatalogo(): Promise<void> {
+    const bandas = this.bandasEscritas();
+    if (!bandas.length || this.actualizandoCatalogo()) return;
+    this.actualizandoCatalogo.set(true);
+    this.avisoCatalogo.set(null);
+    try {
+      await this.catalogo.actualizar(bandas);
+      this.textoBandas.set(bandas.join('\n'));
+      const encontradas = this.catalogo.artistas().length;
+      const faltan = bandas.length - encontradas;
+      this.avisoCatalogo.set({
+        tipo: faltan ? 'mal' : 'ok',
+        texto:
+          `¡Listo! Catálogo publicado: ${encontradas} bandas y ${this.catalogo.cantidadTemas()} temas.` +
+          (faltan ? ` Ojo: ${faltan} no aparecieron en Deezer (revisá cómo están escritas).` : ''),
+      });
+    } catch (e) {
+      this.avisoCatalogo.set({
+        tipo: 'mal',
+        texto: e instanceof Error ? e.message : 'No se pudo actualizar el catálogo.',
+      });
+    } finally {
+      this.actualizandoCatalogo.set(false);
+    }
+  }
+
+  protected fechaHora(iso: string): string {
+    return new Date(iso).toLocaleString('es-AR', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      dateStyle: 'short',
+      timeStyle: 'short',
+    });
   }
 
   /** "jue 10/12, sáb 2/1" si el tema ya está elegido para otros días; "" si no. */

@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Artista, CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
+import { Artista, CATALOGO_MUSICAL, Catalogo, Tema } from '../core/catalogo/catalogo-musical';
+import { CATALOGO_PUBLICADO } from '../core/catalogo/catalogo-publicado';
 import { ARTISTAS } from './artistas';
 import { armarOpciones } from './buscador/sugerencias';
 import { claveTema } from './reglas';
@@ -11,9 +12,15 @@ import { claveTema } from './reglas';
 @Injectable({ providedIn: 'root' })
 export class CatalogoJuego {
   private readonly musica = inject(CATALOGO_MUSICAL);
+  private readonly publicado = inject(CATALOGO_PUBLICADO);
 
   readonly artistas = signal<Artista[]>([]);
   private readonly temas = signal<Tema[]>([]);
+  readonly cantidadTemas = computed(() => this.temas().length);
+  /** Bandas con las que se armó el catálogo (las del admin o, si no publicó, las de `ARTISTAS`). */
+  readonly bandas = signal<readonly string[]>(ARTISTAS);
+  /** Cuándo publicó el admin el catálogo; null si se armó en el momento con Deezer. */
+  readonly actualizadoEn = signal<string | null>(null);
 
   readonly cargado = computed(() => this.artistas().length > 0);
   /** Opciones del buscador: solo rock nacional de la lista, sin versiones repetidas. */
@@ -31,10 +38,49 @@ export class CatalogoJuego {
     return this.carga;
   }
 
+  /**
+   * Primero el catálogo publicado por el admin (Supabase): cero consultas a Deezer.
+   * Solo si todavía no hay uno publicado (o la base falla) se arma con Deezer, como antes.
+   */
   private async traer(): Promise<void> {
-    const { artistas, temas } = await this.musica.cargarCatalogo(ARTISTAS);
+    const publicado = await this.publicado.leer().catch((e) => {
+      console.warn('No se pudo leer el catálogo publicado; se arma con Deezer.', e);
+      return null;
+    });
+    if (publicado?.temas.length) {
+      this.bandas.set(publicado.bandas);
+      this.actualizadoEn.set(publicado.actualizadoEn);
+      this.poner(publicado);
+      return;
+    }
+    this.poner(await this.musica.cargarCatalogo(ARTISTAS));
+  }
+
+  /**
+   * (Admin) Vuelve a armar el catálogo con Deezer para estas bandas y lo publica:
+   * desde ahí, todos los jugadores lo leen de la base.
+   */
+  async actualizar(bandas: readonly string[]): Promise<void> {
+    const catalogo = await this.musica.cargarCatalogo(bandas, { fresco: true });
+    if (!catalogo.temas.length) throw new Error('Deezer no devolvió temas para esas bandas.');
+    const actualizadoEn = await this.publicado.publicar({ bandas: [...bandas], ...catalogo });
+    this.bandas.set([...bandas]);
+    this.actualizadoEn.set(actualizadoEn);
+    this.poner(catalogo);
+  }
+
+  private poner({ artistas, temas }: Catalogo): void {
     this.temas.set(temas);
     this.artistas.set(artistas);
+  }
+
+  /**
+   * Suma al buscador temas que no estaban en el catálogo (ej. un tema del día que ya no
+   * está entre los populares de Deezer): el tema que suena siempre se tiene que poder elegir.
+   */
+  asegurar(temas: readonly Tema[]): void {
+    const faltan = temas.filter((t) => !this.temaPorId(t.id));
+    if (faltan.length) this.temas.update((lista) => [...lista, ...faltan]);
   }
 
   temaPorId(id: number): Tema | undefined {

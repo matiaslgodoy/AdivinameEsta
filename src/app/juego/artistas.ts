@@ -1,6 +1,8 @@
 /**
- * Artistas de los que salen los temas. Editá esta lista libremente:
- * el nombre tiene que coincidir (más o menos) con cómo figura en Deezer.
+ * Lista inicial de bandas. La lista que vale es la que el admin publica desde el
+ * backoffice (tabla `catalogo`); esta se usa para arrancar ese editor y como respaldo
+ * si todavía no hay un catálogo publicado. El nombre tiene que coincidir (más o menos)
+ * con cómo figura en Deezer.
  */
 export const ARTISTAS: readonly string[] = [
   'Los Piojos',
@@ -33,4 +35,28 @@ export const ARTISTAS: readonly string[] = [
   'Rata Blanca',
   'León Gieco',
   'Los Twist',
+  'Pescado Rabioso',
+  'Almendra',
+  'Vox Dei',
+  'Pappo',
+  'Riff',
+  'Árbol',
+  'El Otro Yo',
+  'Los Caballeros de la Quema',
+  'Los Fundamentalistas del Aire Acondicionado',
+  'Jóvenes Pordioseros',
+  'Callejeros',
+  'La 25',
+  'Guasones',
+  'Airbag',
+  'El Mató a un Policía Motorizado',
+  'Turf',
+  'Kapanga',
+  'Los Tipitos',
+  'Pedro Aznar',
+  'Memphis la Blusera',
+  'Los Pericos',
+  'Skay Beilinson',
+  'Nito Mestre',
+  'Vicentico',
 ];

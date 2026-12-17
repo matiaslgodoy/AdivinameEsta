@@ -175,4 +175,77 @@
       }
     }
   </section>
+
+  @if (estado() === 'listo') {
+    <section class="tarjeta catalogo">
+      <details>
+        <summary>
+          <h2>Catálogo del buscador</h2>
+          <span class="suave">
+            {{ catalogo.artistas().length }} bandas · {{ catalogo.cantidadTemas() }} temas ·
+            @if (catalogo.actualizadoEn(); as fecha) {
+              publicado el {{ fechaHora(fecha) }}
+            } @else {
+              sin publicar
+            }
+          </span>
+        </summary>
+
+        <p class="ayuda">
+          Las bandas de las que salen los temas y las sugerencias del buscador (solo rock nacional o
+          latino: el buscador nunca muestra otras). Al actualizar se consulta a Deezer una sola vez
+          y el catálogo queda guardado en la base: los jugadores lo leen de ahí, sin gastar la cuota
+          de Deezer.
+        </p>
+        @if (!catalogo.actualizadoEn()) {
+          <p class="aviso mal">
+            Todavía no hay catálogo publicado: cada jugador lo está armando con Deezer. Publicalo
+            para que no pase.
+          </p>
+        }
+
+        <label class="bandas">
+          Bandas (una por renglón, como figuran en Deezer) · {{ cantidadBandas() }}
+          <textarea
+            rows="10"
+            spellcheck="false"
+            [value]="textoBandas()"
+            (input)="textoBandas.set(valor($event))"
+          ></textarea>
+        </label>
+
+        @if (avisoCatalogo(); as a) {
+          <p class="aviso" [class.ok]="a.tipo === 'ok'" [class.mal]="a.tipo === 'mal'">
+            {{ a.texto }}
+          </p>
+        }
+
+        <div class="botones">
+          <button
+            class="primario"
+            [disabled]="!cantidadBandas() || actualizandoCatalogo()"
+            (click)="actualizarCatalogo()"
+          >
+            {{
+              actualizandoCatalogo()
+                ? 'Consultando a Deezer…'
+                : bandasCambiadas()
+                  ? 'Guardar bandas y publicar'
+                  : 'Actualizar desde Deezer y publicar'
+            }}
+          </button>
+        </div>
+        <small>Tarda unos segundos: son unas 2 consultas por banda, sin pasarse de la cuota.</small>
+
+        <h3>Cómo las encontró Deezer</h3>
+        <ul class="artistas">
+          @for (a of artistasDelCatalogo(); track a.id) {
+            <li>
+              {{ a.nombre }} <span class="suave">{{ numeroRedondo(a.fans) }} fans</span>
+            </li>
+          }
+        </ul>
+      </details>
+    </section>
+  }
 </main>

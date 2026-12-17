@@ -257,3 +257,58 @@ input:focus {
     justify-content: space-between;
   }
 }
+
+/* Catálogo del buscador */
+.catalogo {
+  margin-top: 20px;
+}
+.catalogo summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.catalogo summary::marker {
+  content: '';
+}
+.catalogo summary::before {
+  content: '▸';
+  color: var(--suave);
+}
+.catalogo details[open] summary::before {
+  content: '▾';
+}
+.bandas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+.bandas textarea {
+  font: inherit;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+  resize: vertical;
+}
+.catalogo h3 {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+}
+.artistas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.artistas li {
+  padding: 4px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}

@@ -38,8 +38,11 @@ export interface Catalogo {
 
 /** Fuente de música del juego. Hoy es Deezer; se puede reemplazar sin tocar el juego. */
 export interface CatalogoMusical {
-  /** Bandas pedidas (por nombre) y sus temas populares con preview disponible. */
-  cargarCatalogo(nombres: readonly string[]): Promise<Catalogo>;
+  /**
+   * Bandas pedidas (por nombre) y sus temas populares con preview disponible.
+   * Con `fresco`, ignora cualquier copia guardada y lo vuelve a pedir todo.
+   */
+  cargarCatalogo(nombres: readonly string[], opciones?: { fresco?: boolean }): Promise<Catalogo>;
   detalleTema(id: number): Promise<DetalleTema>;
 }
 

@@ -449,6 +449,14 @@
     }
   },
 
+  // Edge Functions. `deezer` es el proxy público de la API de Deezer (que no tiene CORS):
+  // se llama sin sesión, así que no exige JWT (la clave publicable no es un JWT).
+  "functions": {
+    "deezer": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
