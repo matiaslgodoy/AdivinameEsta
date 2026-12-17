@@ -14,5 +14,8 @@ describe('Inicio', () => {
     expect(tarjetas[0].getAttribute('href')).toBe('/rock-nacional');
     expect(tarjetas[0].textContent).toContain('Rock nacional');
     expect(tarjetas[0].querySelector('app-pua svg')).not.toBeNull();
+    expect(tarjetas[1].getAttribute('href')).toBe('/palabrita');
+    expect(tarjetas[1].textContent).toContain('Palabrita');
+    expect(tarjetas[1].querySelector('app-fichitas svg')).not.toBeNull();
   });
 });
