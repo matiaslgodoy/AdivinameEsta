@@ -5,9 +5,13 @@ import { PalabritaStore } from './palabrita.store';
 import { PROGRESO_PALABRITA, ProgresoPalabritaLocal } from './progreso-palabrita';
 
 /** localStorage de mentira. */
-function almacen(): Pick<Storage, 'getItem' | 'setItem'> {
+function almacen(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
   const datos = new Map<string, string>();
-  return { getItem: (k) => datos.get(k) ?? null, setItem: (k, v) => void datos.set(k, v) };
+  return {
+    getItem: (k) => datos.get(k) ?? null,
+    setItem: (k, v) => void datos.set(k, v),
+    removeItem: (k) => void datos.delete(k),
+  };
 }
 
 const EXISTEN = new Set(['TEMPLE', 'MANTEL', 'LIENZO', 'CAMINO', 'PALOMA', 'BANANA', 'PIRATA']);

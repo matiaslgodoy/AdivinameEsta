@@ -30,16 +30,16 @@ export class Palabrita {
   constructor() {
     void this.juego.iniciar();
     afterNextRender(() => {
-      if (!this.progreso.vioLasReglas()) this.abrirReglas();
+      if (!this.progreso.reglasOcultas()) this.abrirReglas();
     });
   }
 
   protected abrirReglas(): void {
-    this.reglas().abrir();
+    this.reglas().abrir(this.progreso.reglasOcultas());
   }
 
-  protected reglasCerradas(): void {
-    this.progreso.marcarReglasVistas();
+  protected reglasCerradas(noVolverAVer: boolean): void {
+    this.progreso.ocultarReglas(noVolverAVer);
   }
 
   /** El teclado físico: letras, Enter y borrar (salvo con un diálogo abierto o un atajo). */

@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, output, signal, viewChild } from '@angular/core';
 import { INTENTOS } from '../reglas';
 
-/** "¿Cómo se juega?": se abre solo la primera vez y después con el botón "?". */
+/** "¿Cómo se juega?": se abre cada vez que entra (salvo "No volver a ver esto") y con el botón "?". */
 @Component({
   selector: 'app-reglas-dialogo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dialogo aria-labelledby="titulo-reglas" (click)="alClickEnDialogo($event)" (close)="cerrado.emit()">
+    <dialog #dialogo aria-labelledby="titulo-reglas" (click)="alClickEnDialogo($event)" (close)="cerrado.emit(noVolverAVer())">
       <header>
         <h2 id="titulo-reglas">¿Cómo se juega?</h2>
         <button type="button" class="cerrar" aria-label="Cerrar" (click)="dialogo.close()">
@@ -38,6 +38,11 @@ import { INTENTOS } from '../reglas';
         </p>
 
         <button type="button" class="primario" (click)="dialogo.close()">¡A jugar!</button>
+
+        <label class="no-volver">
+          <input type="checkbox" [checked]="noVolverAVer()" (change)="noVolverAVer.set(casilla.checked)" #casilla />
+          No volver a ver esto
+        </label>
       </div>
     </dialog>
   `,
@@ -152,15 +157,35 @@ import { INTENTOS } from '../reglas';
     .primario {
       align-self: center;
     }
+    .no-volver {
+      display: inline-flex;
+      align-self: center;
+      align-items: center;
+      gap: 8px;
+      color: var(--suave);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .no-volver input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--acento);
+      cursor: pointer;
+    }
   `,
 })
 export class ReglasDialogo {
-  readonly cerrado = output<void>();
+  /** Al cerrar avisa si quedó marcado "No volver a ver esto". */
+  readonly cerrado = output<boolean>();
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
   protected readonly INTENTOS = INTENTOS;
+  protected readonly noVolverAVer = signal(false);
 
-  abrir(): void {
+  /** `ocultas`: si ya había elegido no verlas (para que la casilla arranque marcada y la pueda destildar). */
+  abrir(ocultas = false): void {
+    this.noVolverAVer.set(ocultas);
     this.dialogo().nativeElement.showModal();
   }
 

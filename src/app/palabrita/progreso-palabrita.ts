@@ -9,19 +9,19 @@ export interface ProgresoPalabrita {
   enviada?: boolean;
 }
 
-/** Dónde se guarda el progreso y si ya vio las reglas. Hoy, en el navegador. */
+/** Dónde se guarda el progreso y si ocultar las reglas. Hoy, en el navegador (nunca en la base). */
 export interface ProgresoPalabritaRepo {
   leer(fecha: string): ProgresoPalabrita | null;
   guardar(progreso: ProgresoPalabrita): void;
-  /** ¿Ya vio las reglas alguna vez? (el diálogo se abre solo la primera vez). */
-  vioLasReglas(): boolean;
-  marcarReglasVistas(): void;
+  /** ¿Marcó "No volver a ver esto"? (si no, las reglas se abren cada vez que entra). */
+  reglasOcultas(): boolean;
+  ocultarReglas(ocultar: boolean): void;
 }
 
 const CLAVE = 'adiviname-esta:palabrita:v1';
-const CLAVE_REGLAS = 'adiviname-esta:palabrita:reglas-vistas';
+const CLAVE_REGLAS = 'adiviname-esta:palabrita:reglas-ocultas';
 
-type Almacen = Pick<Storage, 'getItem' | 'setItem'>;
+type Almacen = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** En localStorage. Guarda solo el último día jugado. */
 export class ProgresoPalabritaLocal implements ProgresoPalabritaRepo {
@@ -40,16 +40,24 @@ export class ProgresoPalabritaLocal implements ProgresoPalabritaRepo {
     this.escribir(CLAVE, JSON.stringify(progreso));
   }
 
-  vioLasReglas(): boolean {
+  reglasOcultas(): boolean {
     try {
       return !!this.almacen.getItem(CLAVE_REGLAS);
     } catch {
-      return true; // si no se puede leer, mejor no abrir el diálogo cada vez
+      return false; // si no se puede leer, se muestran (como a cualquiera que no eligió ocultarlas)
     }
   }
 
-  marcarReglasVistas(): void {
-    this.escribir(CLAVE_REGLAS, new Date().toISOString());
+  ocultarReglas(ocultar: boolean): void {
+    if (ocultar) {
+      this.escribir(CLAVE_REGLAS, '1');
+      return;
+    }
+    try {
+      this.almacen.removeItem(CLAVE_REGLAS);
+    } catch {
+      /* bloqueado: no pasa nada */
+    }
   }
 
   private escribir(clave: string, valor: string): void {
