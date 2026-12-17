@@ -50,6 +50,16 @@
     --ok: #3fb96b;
     --mal: #e5615c;
     --casi: #e8b931;
+
+    /* Casilleros de intentos (fondo lleno + texto encima, contraste AA) */
+    --intento-pasar: #2a3360;
+    --sobre-intento-pasar: #c3cbea;
+    --intento-error: #b8365c;
+    --sobre-intento-error: #ffffff;
+    --intento-artista: #e69a2e;
+    --sobre-intento-artista: #1c1306;
+    --intento-acierto: var(--ok);
+    --sobre-intento-acierto: #0a1f12;
     --barra: #1b2246;
     --barra-desbloqueada: #34468a;
     --sombra: rgb(0 0 0 / 0.6);

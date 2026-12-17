@@ -140,7 +140,7 @@ export class PartidaStore {
   }
 
   saltar(): void {
-    this.registrar({ tipo: 'salto', texto: 'Saltado' });
+    this.registrar({ tipo: 'salto', texto: 'Pasar' });
   }
 
   adivinar(tema: Tema): void {
@@ -212,7 +212,7 @@ export class PartidaStore {
 
   private terminarRonda(acerto: boolean): void {
     const tema = this.objetivo()!;
-    this.resultados.update((r) => [...r, resultadoDeRonda(tema, acerto ? this.paso() : null)]);
+    this.resultados.update((r) => [...r, resultadoDeRonda(tema, acerto ? this.paso() : null, this.intentos())]);
     this.guardarProgreso(false);
     this.estado.set('revelado');
   }

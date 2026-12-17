@@ -1,5 +1,12 @@
 import { Component, input } from '@angular/core';
-import { Intento, PASOS } from '../reglas';
+import { Intento, PASOS, TipoIntento } from '../reglas';
+
+const ETIQUETA: Record<TipoIntento, string> = {
+  salto: 'Pasado',
+  error: 'Incorrecto',
+  artista: 'Banda correcta, tema incorrecto',
+  acierto: 'Correcto',
+};
 
 /** Los 6 casilleros de intentos de la ronda. */
 @Component({
@@ -10,20 +17,7 @@ import { Intento, PASOS } from '../reglas';
         @let it = intentos()[$index];
         <li [class]="it?.tipo ?? ($index === paso() ? 'actual' : '')">
           @if (it) {
-            @switch (it.tipo) {
-              @case ('salto') {
-                ⏭
-              }
-              @case ('artista') {
-                🟨
-              }
-              @case ('error') {
-                ❌
-              }
-              @default {
-                ✅
-              }
-            }
+            <span class="oculto">{{ ETIQUETA[it.tipo] }}:</span>
             {{ it.texto }}
           } @else if ($index === paso()) {
             ▶ Intento {{ $index + 1 }}
@@ -55,22 +49,44 @@ import { Intento, PASOS } from '../reglas';
       border-color: var(--acento);
       color: var(--acento);
     }
+    .intentos li.salto,
+    .intentos li.error,
+    .intentos li.artista,
+    .intentos li.acierto {
+      border-color: transparent;
+      text-align: center;
+      font-weight: 600;
+    }
     .intentos li.salto {
-      color: var(--suave);
+      background: var(--intento-pasar);
+      color: var(--sobre-intento-pasar);
     }
     .intentos li.error {
-      border-color: var(--mal);
+      background: var(--intento-error);
+      color: var(--sobre-intento-error);
     }
     .intentos li.artista {
-      border-color: var(--casi);
+      background: var(--intento-artista);
+      color: var(--sobre-intento-artista);
     }
     .intentos li.acierto {
-      border-color: var(--ok);
+      background: var(--intento-acierto);
+      color: var(--sobre-intento-acierto);
+    }
+    /* Solo para lectores de pantalla: el color no es la única pista */
+    .oculto {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   `,
 })
 export class Intentos {
   protected readonly PASOS = PASOS;
+  protected readonly ETIQUETA = ETIQUETA;
   readonly intentos = input.required<Intento[]>();
   /** Índice del intento actual. */
   readonly paso = input.required<number>();

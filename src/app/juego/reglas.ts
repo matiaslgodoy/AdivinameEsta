@@ -25,6 +25,8 @@ export interface Resultado {
   /** En qué paso acertó; null = no lo adivinó. */
   paso: number | null;
   puntos: number;
+  /** Lo que fue probando en la ronda (para volver a verla). Falta en progresos viejos. */
+  intentos?: Intento[];
 }
 
 /** Identifica un tema sin importar la versión (remaster, en vivo…): `artista|título`. */
@@ -52,11 +54,16 @@ export function segundosDeSalto(paso: number): number {
   return paso < ULTIMO_PASO ? +(PASOS[paso + 1] - PASOS[paso]).toFixed(1) : 0;
 }
 
-export function resultadoDeRonda(tema: Tema, pasoAcertado: number | null): Resultado {
+export function resultadoDeRonda(
+  tema: Tema,
+  pasoAcertado: number | null,
+  intentos: Intento[] = [],
+): Resultado {
   return {
     tema,
     paso: pasoAcertado,
     puntos: pasoAcertado === null ? 0 : PUNTOS[pasoAcertado],
+    intentos,
   };
 }
 

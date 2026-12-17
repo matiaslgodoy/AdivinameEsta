@@ -59,7 +59,7 @@ h1 .mate {
 
 .estado-ronda {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   color: var(--suave);
   font-size: 0.9rem;
 }
