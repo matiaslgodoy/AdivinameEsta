@@ -60,6 +60,14 @@
     --mal: #f08a85;
     --sobre-estado: #14161f;
 
+    /* Palabrita: casillas vacías / con letra escrita y teclas sin usar (las usadas toman
+       el color de su estado: --ok, --casi, --no) */
+    --casilla: var(--campo);
+    --casilla-borde: #27336b;
+    --casilla-escrita: #6f7fbf;
+    --tecla: #34468a;
+    --sobre-tecla: var(--texto);
+
     /* Casilleros de intentos del rock (fondo lleno + texto encima, contraste AA) */
     --intento-pasar: #2a3360;
     --sobre-intento-pasar: #c3cbea;

@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { esAdmin } from './core/auth/es-admin.guard';
 import { Inicio } from './inicio/inicio';
-import { RUTA_ROCK_NACIONAL } from './inicio/juegos';
+import { RUTA_PALABRITA, RUTA_ROCK_NACIONAL } from './inicio/juegos';
 import { MODO_JUEGO } from './juego/modos/modo-juego';
 import { ModoDiario } from './juego/modos/modo-diario';
 
@@ -19,6 +19,12 @@ export const routes: Routes = [
     loadComponent: () => import('./juego/juego').then((m) => m.Juego),
     data: { precargar: true },
     providers: [{ provide: MODO_JUEGO, useClass: ModoDiario }],
+  },
+  {
+    path: RUTA_PALABRITA,
+    title: 'Palabrita · AdivinameEsta',
+    loadComponent: () => import('./palabrita/palabrita').then((m) => m.Palabrita),
+    data: { precargar: true },
   },
   {
     path: 'perfil',

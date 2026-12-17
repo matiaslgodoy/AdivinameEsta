@@ -13,6 +13,7 @@ export interface JuegoDisponible {
 }
 
 export const RUTA_ROCK_NACIONAL = 'rock-nacional';
+export const RUTA_PALABRITA = 'palabrita';
 
 export const JUEGOS: readonly JuegoDisponible[] = [
   {

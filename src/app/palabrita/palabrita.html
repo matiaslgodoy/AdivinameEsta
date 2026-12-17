@@ -1,0 +1,89 @@
+<main class="contenedor">
+  <header>
+    <nav class="cuenta" aria-label="Tu cuenta">
+      <a routerLink="/" class="redondo" aria-label="Todos los juegos">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <rect x="4" y="4" width="7" height="7" rx="1.5" />
+          <rect x="13" y="4" width="7" height="7" rx="1.5" />
+          <rect x="4" y="13" width="7" height="7" rx="1.5" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" />
+        </svg>
+      </a>
+      <div class="derecha">
+        <button type="button" class="redondo" aria-label="¿Cómo se juega?" (click)="abrirReglas()">
+          <span aria-hidden="true">?</span>
+        </button>
+        <app-menu-usuario />
+      </div>
+    </nav>
+    <h1>
+      <a routerLink="/" class="titulo" aria-label="AdivinameEsta: ir a todos los juegos">
+        <span aria-hidden="true">Adivi<span>name</span>Est<app-mate class="mate" /></span>
+      </a>
+    </h1>
+    <p class="sub">Palabrita: adiviná la palabra del día</p>
+  </header>
+
+  @switch (juego.estado()) {
+    @case ('cargando') {
+      <div class="centro-pantalla"><div class="spinner" aria-label="Cargando"></div></div>
+    }
+    @case ('sin-palabra') {
+      <section class="tarjeta centro">
+        <p>Hoy no hay palabra. Volvé mañana por una nueva.</p>
+        <a routerLink="/" class="secundario">Ver los otros juegos</a>
+      </section>
+    }
+    @case ('error') {
+      <section class="tarjeta centro">
+        <p class="error">No pudimos traer la palabra de hoy.</p>
+        <button type="button" class="primario" (click)="juego.iniciar()">Probá de nuevo</button>
+      </section>
+    }
+    @default {
+      <p class="aviso" role="status" aria-live="polite">{{ juego.aviso() }}</p>
+
+      <app-tablero
+        [evaluados]="juego.evaluados()"
+        [actual]="juego.actual()"
+        [largo]="juego.largo()"
+        [intentos]="juego.INTENTOS"
+        [revelando]="juego.revelando()"
+        [sacudidas]="juego.sacudidas()"
+      />
+
+      @if (juego.estado() === 'jugando') {
+        <app-teclado class="teclado" [colores]="juego.teclado()" (tecla)="juego.tecla($event)" />
+      } @else {
+        <section class="tarjeta centro resultado" aria-live="polite">
+          @if (juego.estado() === 'gano') {
+            <h2 class="ok">¡Bien ahí!</h2>
+            <p>
+              La sacaste en <strong>{{ juego.evaluados().length }}</strong> de {{ juego.INTENTOS }}
+              intentos.
+            </p>
+          } @else {
+            <h2 class="mal">Esta vez no salió</h2>
+            @if (respuestaVisible()) {
+              <div class="respuesta" [attr.aria-label]="'La palabra era ' + juego.respuesta()">
+                @for (letra of juego.respuesta()!; track $index) {
+                  <span aria-hidden="true">{{ letra }}</span>
+                }
+              </div>
+            } @else {
+              <button type="button" class="secundario" (click)="respuestaVisible.set(true)">
+                Mostrar respuesta
+              </button>
+            }
+          }
+          <button type="button" class="primario" (click)="copiar()">
+            {{ copiado() ? '¡Copiado!' : 'Copiar resultado' }}
+          </button>
+          <small>Volvé mañana por una palabra nueva.</small>
+        </section>
+      }
+    }
+  }
+
+  <app-reglas-dialogo (cerrado)="reglasCerradas()" />
+</main>

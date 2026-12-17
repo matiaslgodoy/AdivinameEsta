@@ -1,0 +1,136 @@
+.contenedor {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+header {
+  text-align: center;
+}
+.cuenta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.derecha {
+  display: flex;
+  gap: 8px;
+}
+/* Botones redondos de arriba (portada y reglas), como el de la cuenta. */
+.redondo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.redondo:hover {
+  filter: brightness(1.15);
+}
+.redondo svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+h1 {
+  font-size: 2.4rem;
+  margin: 0;
+  letter-spacing: -1px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+h1 .titulo {
+  color: inherit;
+  text-decoration: none;
+}
+h1 span span {
+  color: var(--acento);
+}
+h1 .mate {
+  color: var(--acento);
+  width: 1.067em;
+  height: 1.067em;
+  margin-left: -0.06em;
+  vertical-align: -0.05em;
+}
+.sub {
+  color: var(--suave);
+  margin: 4px 0 0;
+}
+
+/* Lugar fijo para el aviso: así el tablero no salta cuando aparece. */
+.aviso {
+  min-height: 1.5em;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.teclado {
+  margin-top: 12px;
+}
+.centro-pantalla {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+}
+.error {
+  color: var(--mal);
+}
+
+.resultado {
+  margin-top: 8px;
+}
+.resultado h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.resultado p {
+  margin: 0;
+}
+.ok {
+  color: var(--ok);
+}
+.mal {
+  color: var(--mal);
+}
+.respuesta {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.respuesta span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--ok);
+  color: var(--sobre-estado);
+  font-size: 1.4rem;
+  font-weight: 800;
+  animation: aparecer 300ms ease-out backwards;
+}
+.respuesta span:nth-child(2) { animation-delay: 60ms; }
+.respuesta span:nth-child(3) { animation-delay: 120ms; }
+.respuesta span:nth-child(4) { animation-delay: 180ms; }
+.respuesta span:nth-child(5) { animation-delay: 240ms; }
+.respuesta span:nth-child(6) { animation-delay: 300ms; }
+@keyframes aparecer {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .respuesta span {
+    animation: none;
+  }
+}
