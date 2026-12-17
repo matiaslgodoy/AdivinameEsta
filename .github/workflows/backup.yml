@@ -1,0 +1,64 @@
+# Backup diario de la base de Supabase (el plan gratis no trae backups descargables).
+#
+# Saca roles, estructura y datos (incluye auth: usuarios y sesiones), los cifra con una
+# frase secreta y los guarda como artifact por 30 días. El repo es público: sin la frase,
+# el archivo no sirve para nada. Para restaurar, ver supabase/backups.md.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     URI del "Session pooler" (Connect en el panel de Supabase), con la
+#                       contraseña de la base. Los runners de GitHub no tienen IPv6, por eso
+#                       no sirve la conexión directa db.<ref>.supabase.co.
+#   BACKUP_PASSPHRASE   frase larga para cifrar. Guardala también fuera de GitHub
+#                       (gestor de contraseñas): GitHub no te la deja volver a ver.
+
+name: Backup de la base
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 04:00 de Buenos Aires
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+
+      - name: Sacar el dump
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir backup
+          supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          # Un dump vacío es un backup roto: mejor que falle y llegue el mail de GitHub.
+          test -s backup/schema.sql && grep -qE 'COPY "?public"?\."?perfiles"?' backup/data.sql
+          ls -la backup
+
+      - name: Cifrar
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$BACKUP_PASSPHRASE"
+          archivo="backup-$(TZ=America/Argentina/Buenos_Aires date +%F).tar.gz.gpg"
+          tar -czf - -C backup . \
+            | gpg --batch --pinentry-mode loopback --passphrase-fd 3 \
+                --symmetric --cipher-algo AES256 -o "$archivo" 3<<< "$BACKUP_PASSPHRASE"
+          rm -rf backup
+          echo "ARCHIVO=$archivo" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARCHIVO }}
+          path: ${{ env.ARCHIVO }}
+          retention-days: 30
+          if-no-files-found: error
