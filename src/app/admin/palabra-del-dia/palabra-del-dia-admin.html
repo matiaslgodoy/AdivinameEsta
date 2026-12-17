@@ -1,0 +1,94 @@
+<section class="tarjeta">
+  <h1>Palabra del día</h1>
+  <p class="ayuda">
+    La palabra de Palabrita de cada día, de {{ LARGO_MINIMO }} o {{ LARGO_MAXIMO }} letras. Si un
+    día queda sin palabra, el juego dice que hoy no hay.
+  </p>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <div class="spinner self-center"></div>
+      <p class="ayuda self-center">Cargando las palabras…</p>
+    }
+
+    @case ('error') {
+      <p class="aviso mal">{{ error() }}</p>
+      <button class="secundario self-start" type="button" (click)="cargar()">Reintentar</button>
+    }
+
+    @case ('listo') {
+      <app-agenda-dias
+        [dias]="agenda()"
+        [fecha]="fecha()"
+        [hoy]="hoy"
+        [maximo]="maximo"
+        (elegir)="elegirFecha($event)"
+      />
+
+      <h2>
+        {{ fecha() === hoy ? 'Hoy, ' : '' }}{{ fechaLarga(fecha()) }}
+        @if (cambios()) {
+          <span class="sin-guardar">sin guardar</span>
+        }
+      </h2>
+
+      <form class="flex flex-col gap-3" (submit)="enviar($event)">
+        <label class="flex flex-col gap-1.5">
+          <span class="suave">Palabra</span>
+          <input
+            class="palabra"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="Sin palabra"
+            [attr.aria-invalid]="revisada().error ? true : null"
+            [attr.aria-describedby]="revisada().error ? 'palabra-error' : null"
+            [value]="texto()"
+            (input)="escribir(valor($event))"
+          />
+        </label>
+
+        @if (revisada().error; as error) {
+          <p id="palabra-error" class="aviso mal">{{ error }}</p>
+        } @else if (palabra() && palabra() !== texto()) {
+          <small>Se guarda como {{ palabra() }}.</small>
+        }
+
+        @for (a of advertencias(); track a) {
+          <p class="advertencia">⚠ {{ a }}</p>
+        }
+
+        @if (aviso(); as a) {
+          <p class="aviso" [class.ok]="a.tipo === 'ok'" [class.mal]="a.tipo === 'mal'">
+            {{ a.texto }}
+          </p>
+        }
+
+        <div class="flex flex-wrap gap-2.5">
+          <button class="primario" type="submit" [disabled]="!puedeGuardar()">
+            {{
+              guardando()
+                ? 'Guardando…'
+                : revisando()
+                  ? 'Revisando…'
+                  : advertencias().length
+                    ? 'Usar igual'
+                    : 'Guardar'
+            }}
+          </button>
+          @if (cambios()) {
+            <button class="secundario" type="button" (click)="descartar()">
+              Descartar cambios
+            </button>
+          }
+          @if (guardada() && !cambios()) {
+            <button class="secundario" type="button" [disabled]="guardando()" (click)="sacar()">
+              Sacar palabra
+            </button>
+          }
+        </div>
+      </form>
+    }
+  }
+</section>

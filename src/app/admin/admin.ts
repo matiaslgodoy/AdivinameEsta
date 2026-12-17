@@ -19,7 +19,9 @@ import {
   otrasFechas,
   sePuedeGuardar,
 } from './agenda';
+import { AgendaDias, DiaDeAgenda } from './agenda-dias/agenda-dias';
 import { leerBandas } from './bandas';
+import { PalabraDelDiaAdmin } from './palabra-del-dia/palabra-del-dia-admin';
 
 /** Días que se ven en la agenda (desde hoy). */
 const DIAS_AGENDA = 14;
@@ -30,7 +32,7 @@ const DIAS_FUTURO = 365;
 /** Backoffice: el admin elige, escucha y ordena los temas de cada día. */
 @Component({
   selector: 'app-admin',
-  imports: [RouterLink, Buscador, SegundosPipe],
+  imports: [RouterLink, Buscador, SegundosPipe, AgendaDias, PalabraDelDiaAdmin],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -46,7 +48,6 @@ export class Admin implements OnDestroy {
   protected readonly PRIMER_PASO = PASOS[0];
   protected readonly DURACION_TOTAL = DURACION_TOTAL;
   protected readonly NIVELES = NIVELES;
-  protected readonly fechaCorta = fechaCorta;
   protected readonly fechaLarga = fechaLarga;
 
   protected readonly hoy = hoyAR();
@@ -64,7 +65,15 @@ export class Admin implements OnDestroy {
   /** Años que se están pidiendo a Deezer (se esperan antes de guardar). */
   private readonly aniosPendientes = new Map<number, Promise<void>>();
 
-  protected readonly agenda = computed(() => armarAgenda(this.hoy, DIAS_AGENDA, this.guardados()));
+  protected readonly agenda = computed(() =>
+    armarAgenda(this.hoy, DIAS_AGENDA, this.guardados()).map(
+      ({ fecha, cantidad }): DiaDeAgenda => ({
+        fecha,
+        detalle: cantidad ? `${cantidad}/${RONDAS}` : 'al azar',
+        completo: cantidad === RONDAS,
+      }),
+    ),
+  );
   private readonly guardadaDelDia = computed(() =>
     eleccionesDelDia(this.fecha(), this.guardados()),
   );

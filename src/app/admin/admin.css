@@ -62,46 +62,6 @@ input:focus {
   border-color: var(--acento);
 }
 
-/* Agenda de los próximos días */
-.agenda {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-  gap: 6px;
-}
-.dia {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border-radius: 10px;
-  background: var(--campo);
-  color: var(--texto);
-  border: 1px solid var(--borde);
-  font-size: 0.85rem;
-}
-.dia small {
-  font-size: 0.75rem;
-}
-.dia.completo small {
-  color: var(--ok);
-  font-weight: 700;
-}
-.dia.elegido {
-  border-color: var(--acento);
-  box-shadow: 0 0 0 1px var(--acento);
-}
-.otra-fecha {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--suave);
-  font-size: 0.9rem;
-}
 .sin-guardar {
   font-size: 0.75rem;
   font-weight: 600;

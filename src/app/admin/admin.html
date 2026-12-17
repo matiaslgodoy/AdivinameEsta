@@ -23,33 +23,13 @@
       }
 
       @case ('listo') {
-        <ul class="agenda" aria-label="Próximos días">
-          @for (d of agenda(); track d.fecha) {
-            <li>
-              <button
-                class="dia"
-                [class.elegido]="d.fecha === fecha()"
-                [class.completo]="d.cantidad === RONDAS"
-                [attr.aria-current]="d.fecha === fecha() ? 'date' : null"
-                (click)="elegirFecha(d.fecha)"
-              >
-                <span>{{ d.fecha === hoy ? 'hoy' : fechaCorta(d.fecha) }}</span>
-                <small>{{ d.cantidad ? d.cantidad + '/' + RONDAS : 'al azar' }}</small>
-              </button>
-            </li>
-          }
-        </ul>
-
-        <label class="otra-fecha">
-          Otra fecha
-          <input
-            type="date"
-            [min]="hoy"
-            [max]="maximo"
-            [value]="fecha()"
-            (change)="elegirFecha(valor($event))"
-          />
-        </label>
+        <app-agenda-dias
+          [dias]="agenda()"
+          [fecha]="fecha()"
+          [hoy]="hoy"
+          [maximo]="maximo"
+          (elegir)="elegirFecha($event)"
+        />
 
         <h2>
           {{ fecha() === hoy ? 'Hoy, ' : '' }}{{ fechaLarga(fecha()) }}
@@ -175,6 +155,8 @@
       }
     }
   </section>
+
+  <app-palabra-del-dia-admin />
 
   @if (estado() === 'listo') {
     <section class="tarjeta catalogo">
