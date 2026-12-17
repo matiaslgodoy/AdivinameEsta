@@ -41,10 +41,14 @@ export class ModoDiario implements ModoJuego {
   }
 
   private async cargar(fecha: string): Promise<TemaDeRonda[]> {
-    const elegidos = await this.repo.delDia(fecha).catch((e) => {
-      console.warn('No se pudieron leer los temas del día; salen al azar.', e);
-      return [];
-    });
+    // Los temas del día (Supabase) se piden mientras se arma el catálogo (Deezer).
+    const [elegidos] = await Promise.all([
+      this.repo.delDia(fecha).catch((e) => {
+        console.warn('No se pudieron leer los temas del día; salen al azar.', e);
+        return [];
+      }),
+      this.catalogo.cargar(),
+    ]);
     if (elegidos.length === RONDAS) {
       try {
         return await Promise.all(

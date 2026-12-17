@@ -19,8 +19,19 @@ export class CatalogoJuego {
   /** Opciones del buscador: solo rock nacional de la lista, sin versiones repetidas. */
   readonly opciones = computed(() => armarOpciones(this.temas()));
 
-  async cargar(): Promise<void> {
-    if (this.cargado()) return;
+  private carga: Promise<void> | null = null;
+
+  /** Carga una sola vez, aunque lo pidan varios a la vez; si falla, el próximo vuelve a probar. */
+  cargar(): Promise<void> {
+    if (this.cargado()) return Promise.resolve();
+    this.carga ??= this.traer().catch((e) => {
+      this.carga = null;
+      throw e;
+    });
+    return this.carga;
+  }
+
+  private async traer(): Promise<void> {
     const { artistas, temas } = await this.musica.cargarCatalogo(ARTISTAS);
     this.temas.set(temas);
     this.artistas.set(artistas);

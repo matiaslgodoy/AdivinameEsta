@@ -52,6 +52,8 @@ export class PartidaStore {
   /** Video del tema en YouTube: `undefined` mientras se busca, `null` si no se encontró. */
   readonly video = signal<VideoTema | null | undefined>(undefined);
   private temaEnCurso: Tema | null = null;
+  /** Preparación de la partida (catálogo + temas del día), una por fecha. */
+  private preparacion: { fecha: string; promesa: Promise<void> } | null = null;
 
   /** Ya empezó la partida de hoy (aunque sea un intento): el botón dice "Seguir jugando". */
   readonly empezada = signal(false);
@@ -68,6 +70,8 @@ export class PartidaStore {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.player.detener());
     this.restaurar();
+    // Se adelanta la carga mientras el jugador lee la intro: "Arrancar" casi no espera.
+    if (this.estado() !== 'fin') void this.preparar();
   }
 
   /** Arranca (o retoma) la partida de hoy. Si ya la terminó, muestra el resultado. */
@@ -76,8 +80,7 @@ export class PartidaStore {
     if (this.estado() === 'fin') return;
     this.estado.set('cargando');
     try {
-      await this.catalogo.cargar();
-      await this.modo.prepararPartida(this.fecha());
+      await this.preparar();
     } catch (e) {
       this.mostrarError(e);
       return;
@@ -165,6 +168,26 @@ export class PartidaStore {
     } else {
       void this.nuevaRonda();
     }
+  }
+
+  /**
+   * Carga el catálogo y los temas del día (en paralelo). Si ya se está cargando para hoy,
+   * devuelve esa misma carga; si falla, la próxima vez vuelve a probar.
+   */
+  private preparar(): Promise<void> {
+    const fecha = this.fecha();
+    if (this.preparacion?.fecha !== fecha) {
+      const promesa = (async () => {
+        const catalogo = this.catalogo.cargar();
+        catalogo.catch(() => {}); // si falla, el error sale por el await de abajo
+        await Promise.all([catalogo, this.modo.prepararPartida(fecha)]);
+      })();
+      promesa.catch(() => {
+        if (this.preparacion?.promesa === promesa) this.preparacion = null;
+      });
+      this.preparacion = { fecha, promesa };
+    }
+    return this.preparacion.promesa;
   }
 
   private async buscarVideo(tema: Tema): Promise<void> {
