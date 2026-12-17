@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** Colores del festejo: amarillo, blanco y naranja, con algo de azul y verde del juego. */
-const COLORES = ['#ffd23f', '#ffffff', '#ff8c1a', '#ffd23f', '#ff8c1a', '#5b8def', '#3fb96b'];
+/** Colores del festejo (definidos en styles/colores.css): más amarillo y naranja, algo de azul y verde. */
+const COLORES = [1, 2, 3, 1, 3, 4, 5].map((n) => `var(--festejo-${n})`);
 const CONFETIS = 60;
 const SERPENTINAS = 14;
 

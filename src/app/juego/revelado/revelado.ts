@@ -61,28 +61,28 @@ import { SegundosPipe } from '../segundos.pipe';
     @keyframes reborde {
       0%,
       100% {
-        border-color: #ffd23f;
+        border-color: var(--festejo-1);
         box-shadow:
           var(--superficie-sombra),
-          0 0 18px rgb(255 210 63 / 0.45);
+          0 0 18px var(--festejo-brillo-1);
       }
       33% {
-        border-color: #ffffff;
+        border-color: var(--festejo-2);
         box-shadow:
           var(--superficie-sombra),
-          0 0 18px rgb(255 255 255 / 0.35);
+          0 0 18px var(--festejo-brillo-2);
       }
       66% {
-        border-color: #ff8c1a;
+        border-color: var(--festejo-3);
         box-shadow:
           var(--superficie-sombra),
-          0 0 18px rgb(255 140 26 / 0.45);
+          0 0 18px var(--festejo-brillo-3);
       }
     }
     @media (prefers-reduced-motion: reduce) {
       .festejando {
         animation: none;
-        border-color: #ffd23f;
+        border-color: var(--festejo-1);
       }
     }
     .veredicto {

@@ -183,7 +183,7 @@ import { Sesion, errorAlVolver } from './sesion';
       gap: 18px;
     }
     dialog::backdrop {
-      background: rgb(0 0 0 / 0.6);
+      background: var(--velo);
       backdrop-filter: blur(2px);
     }
     h2 {

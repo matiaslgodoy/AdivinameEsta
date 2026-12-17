@@ -174,7 +174,7 @@ interface Barra {
       box-shadow: var(--superficie-sombra);
     }
     dialog::backdrop {
-      background: rgb(0 0 0 / 0.6);
+      background: var(--velo);
       backdrop-filter: blur(2px);
     }
     header {

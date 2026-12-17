@@ -1,0 +1,96 @@
+/*
+ * Todos los colores de los juegos, en un solo lugar.
+ * Los componentes usan solo estas variables (nada de hex sueltos); Tailwind las expone como
+ * clases: bg-tarjeta, text-suave, bg-ok, bg-casi, bg-no…
+ *
+ * Estados compartidos por todos los juegos, en tonos pastel (llevan texto oscuro encima):
+ *   --ok   verde  → acertó (tema, letra en su lugar)
+ *   --casi amarillo patito → casi (la banda pero no el tema, letra en otro lugar)
+ *   --no   gris   → no está (letra que no va)
+ *   --mal  rojo   → erró
+ */
+
+/* Los colores del juego como clases de Tailwind: bg-tarjeta, text-suave, border-borde… */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-tarjeta: var(--tarjeta);
+  --color-borde: var(--borde);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-acento: var(--acento);
+  --color-ok: var(--ok);
+  --color-mal: var(--mal);
+  --color-casi: var(--casi);
+  --color-no: var(--no);
+  --color-sobre-estado: var(--sobre-estado);
+}
+
+@layer base {
+  :root {
+    /* Fondo de la página: color de base + imagen */
+    --fondo: #0b0d19;
+    /* Imagen original ×2 (2688×1512); el centro es liso y queda detrás del juego */
+    --fondo-imagen: url('/fondos/fondo-oscuro.webp');
+
+    /* Superficies (tarjetas, ficha, menús): azul noche translúcido */
+    --tarjeta: rgb(14 18 38 / 0.84);
+    --superficie-filtro: blur(8px);
+    --superficie-sombra: 0 10px 30px rgb(0 0 0 / 0.5);
+    --borde: #27336b;
+    --campo: #0a0d1c;
+    --menu: #121834;
+    --menu-hover: #1f2a58;
+    --ficha-fondo: rgb(14 18 38 / 0.84);
+    --ficha-borde: #2c3c80;
+    /* Velo detrás de los diálogos */
+    --velo: rgb(0 0 0 / 0.6);
+
+    /* Texto: blanco azulado y gris lavanda */
+    --texto: #e9edfb;
+    --suave: #9ca8cf;
+
+    /* Acento: el azul claro de los ornamentos; los botones llevan texto oscuro encima (AA). */
+    --acento: #5b8def;
+    --sobre-acento: #0a0f24;
+
+    /* Estados (pastel). Todos llevan --sobre-estado encima. */
+    --ok: #7fd69a;
+    --casi: #f9e15b;
+    --no: #8b91a8;
+    --mal: #f08a85;
+    --sobre-estado: #14161f;
+
+    /* Casilleros de intentos del rock (fondo lleno + texto encima, contraste AA) */
+    --intento-pasar: #2a3360;
+    --sobre-intento-pasar: #c3cbea;
+    --intento-error: var(--mal);
+    --sobre-intento-error: var(--sobre-estado);
+    --intento-artista: var(--casi);
+    --sobre-intento-artista: var(--sobre-estado);
+    --intento-acierto: var(--ok);
+    --sobre-intento-acierto: var(--sobre-estado);
+    --barra: #1b2246;
+    --barra-desbloqueada: #34468a;
+    --sombra: rgb(0 0 0 / 0.6);
+
+    /* Dificultad, de "Muy fácil" a "Muy difícil" (de verde a rojo, pastel) */
+    --dificultad-1: var(--ok);
+    --dificultad-2: #b9e08a;
+    --dificultad-3: var(--casi);
+    --dificultad-4: #f7b37a;
+    --dificultad-5: var(--mal);
+
+    /* Festejo al acertar: confeti y reborde que titila */
+    --festejo-1: var(--casi);
+    --festejo-2: #ffffff;
+    --festejo-3: #ffb36b;
+    --festejo-4: var(--acento);
+    --festejo-5: var(--ok);
+    --festejo-brillo-1: rgb(249 225 91 / 0.45);
+    --festejo-brillo-2: rgb(255 255 255 / 0.35);
+    --festejo-brillo-3: rgb(255 179 107 / 0.45);
+    --acento-brillo: rgb(91 141 239 / 0.35);
+
+    color-scheme: dark;
+  }
+}

@@ -97,7 +97,7 @@ h2 {
   color: var(--acento);
   font-size: 104px;
   line-height: 0;
-  filter: drop-shadow(0 6px 14px rgb(91 141 239 / 0.35));
+  filter: drop-shadow(0 6px 14px var(--acento-brillo));
 }
 .juego p {
   margin: 0;

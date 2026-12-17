@@ -6,75 +6,10 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
-
-/* Los colores del juego como clases de Tailwind: bg-tarjeta, text-suave, border-borde… */
-@theme inline {
-  --color-fondo: var(--fondo);
-  --color-tarjeta: var(--tarjeta);
-  --color-borde: var(--borde);
-  --color-texto: var(--texto);
-  --color-suave: var(--suave);
-  --color-acento: var(--acento);
-  --color-ok: var(--ok);
-  --color-mal: var(--mal);
-  --color-casi: var(--casi);
-}
+/* Todos los colores (variables + clases de Tailwind) */
+@import './styles/colores.css';
 
 @layer base {
-  /* Colores del juego: los componentes solo usan estas variables. */
-  :root {
-    /* Fondo de la página: color de base + imagen */
-    --fondo: #0b0d19;
-    /* Imagen original ×2 (2688×1512); el centro es liso y queda detrás del juego */
-    --fondo-imagen: url('/fondos/fondo-oscuro.webp');
-
-    /* Superficies (tarjetas, ficha, menús): azul noche translúcido */
-    --tarjeta: rgb(14 18 38 / 0.84);
-    --superficie-filtro: blur(8px);
-    --superficie-sombra: 0 10px 30px rgb(0 0 0 / 0.5);
-    --borde: #27336b;
-    --campo: #0a0d1c;
-    --menu: #121834;
-    --menu-hover: #1f2a58;
-    --ficha-fondo: rgb(14 18 38 / 0.84);
-    --ficha-borde: #2c3c80;
-
-    /* Texto: blanco azulado y gris lavanda */
-    --texto: #e9edfb;
-    --suave: #9ca8cf;
-
-    /* Acentos y estados: el azul claro de los ornamentos (#4A7BDD), un poco más luminoso
-       para que se lea sobre el fondo; los botones llevan texto oscuro encima (AA). */
-    --acento: #5b8def;
-    --sobre-acento: #0a0f24;
-    --ok: #3fb96b;
-    --mal: #e5615c;
-    --casi: #e8b931;
-
-    /* Casilleros de intentos (fondo lleno + texto encima, contraste AA) */
-    --intento-pasar: #2a3360;
-    --sobre-intento-pasar: #c3cbea;
-    --intento-error: #b8365c;
-    --sobre-intento-error: #ffffff;
-    --intento-artista: #e69a2e;
-    --sobre-intento-artista: #1c1306;
-    --intento-acierto: var(--ok);
-    --sobre-intento-acierto: #0a1f12;
-    --barra: #1b2246;
-    --barra-desbloqueada: #34468a;
-    --sombra: rgb(0 0 0 / 0.6);
-
-    /* Dificultad, de "Muy fácil" a "Muy difícil" */
-    --dificultad-1: #3fb96b;
-    --dificultad-2: #8bc34a;
-    --dificultad-3: #e8b931;
-    --dificultad-4: #f08a3c;
-    --dificultad-5: #d9534f;
-
-    color-scheme: dark;
-  }
-
-
   * {
     box-sizing: border-box;
   }
