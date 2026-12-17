@@ -1,9 +1,11 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { ResultadosGente } from '../estadisticas/resultados-gente';
 import { PUNTOS, RONDAS, Resultado, cuadros, puntajeTotal, textoParaCompartir } from '../reglas';
 
 /** Pantalla final de la partida del día. Se carga diferida (`@defer`). */
 @Component({
   selector: 'app-resultados',
+  imports: [ResultadosGente],
   template: `
     <section class="tarjeta centro">
       <p class="total">
@@ -21,11 +23,15 @@ import { PUNTOS, RONDAS, Resultado, cuadros, puntajeTotal, textoParaCompartir } 
           </li>
         }
       </ul>
-      <button class="primario" (click)="compartir()">
-        {{ copiado() ? '¡Copiado!' : 'Copiar resultado' }}
-      </button>
+      <div class="fila">
+        <button class="primario" (click)="compartir()">
+          {{ copiado() ? '¡Copiado!' : 'Copiar resultado' }}
+        </button>
+        <button class="secundario" (click)="gente.abrir()">¿Cómo le fue a la gente?</button>
+      </div>
       <p class="manana">Para jugar más, esperá a mañana con nuevas canciones. 🎸</p>
     </section>
+    <app-resultados-gente #gente [resultados]="resultados()" [fecha]="fecha()" />
   `,
   styles: `
     .total {

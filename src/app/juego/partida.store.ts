@@ -4,6 +4,7 @@ import { CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
 import { VIDEOS_TEMA, VideoTema } from '../core/catalogo/videos-tema';
 import { hoyAR } from '../core/util/fechas';
 import { CatalogoJuego } from './catalogo-juego';
+import { ESTADISTICAS } from './estadisticas/estadisticas';
 import { Ficha, armarFicha } from './ficha/armar-ficha';
 import { MODO_JUEGO } from './modos/modo-juego';
 import { PROGRESO_DIARIO } from './progreso-diario';
@@ -38,6 +39,7 @@ export class PartidaStore {
   private readonly player = inject(ClipPlayerService);
   private readonly videos = inject(VIDEOS_TEMA);
   private readonly progreso = inject(PROGRESO_DIARIO);
+  private readonly estadisticas = inject(ESTADISTICAS);
 
   /** Día de la partida (`AAAA-MM-DD`, Argentina). */
   readonly fecha = signal(hoyAR());
@@ -52,6 +54,9 @@ export class PartidaStore {
   /** Video del tema en YouTube: `undefined` mientras se busca, `null` si no se encontró. */
   readonly video = signal<VideoTema | null | undefined>(undefined);
   private temaEnCurso: Tema | null = null;
+  /** Envío de la partida terminada a la base (los resultados de la gente la esperan). */
+  private envio: Promise<void> = Promise.resolve();
+  private enviando: string | null = null;
   /** Preparación de la partida (catálogo + temas del día), una por fecha. */
   private preparacion: { fecha: string; promesa: Promise<void> } | null = null;
 
@@ -214,7 +219,36 @@ export class PartidaStore {
     const tema = this.objetivo()!;
     this.resultados.update((r) => [...r, resultadoDeRonda(tema, acerto ? this.paso() : null, this.intentos())]);
     this.guardarProgreso(false);
+    this.enviarPartida();
     this.estado.set('revelado');
+  }
+
+  /** Espera a que la partida terminada llegue a la base (si falla, no corta nada). */
+  esperarEnvio(): Promise<void> {
+    return this.envio;
+  }
+
+  /**
+   * Si la partida de hoy está terminada y todavía no se guardó en la base, la manda.
+   * Si falla (sin conexión, etc.), queda marcada como pendiente y se reintenta al volver.
+   */
+  private enviarPartida(): void {
+    const fecha = this.fecha();
+    const guardado = this.progreso.leer(fecha);
+    if (!guardado || guardado.enviada || guardado.resultados.length < RONDAS) return;
+    if (this.enviando === fecha) return;
+    this.enviando = fecha;
+    const intentos = guardado.resultados.map((r) => r.paso);
+    this.envio = this.estadisticas
+      .guardarPartida(fecha, intentos)
+      .then(() => {
+        const actual = this.progreso.leer(fecha);
+        if (actual) this.progreso.guardar({ ...actual, enviada: true });
+      })
+      .catch((e) => {
+        this.enviando = null;
+        console.warn('No se pudo guardar la partida en la base', e);
+      });
   }
 
   /** Lee cómo va la partida de hoy. Si ya está terminada, va directo al resultado. */
@@ -224,7 +258,10 @@ export class PartidaStore {
     this.resultados.set(guardado?.resultados ?? []);
     this.empezada.set(!!guardado);
     this.ronda.set(this.resultados().length);
-    if (this.resultados().length >= RONDAS) this.estado.set('fin');
+    if (this.resultados().length >= RONDAS) {
+      this.estado.set('fin');
+      this.enviarPartida();
+    }
   }
 
   private guardarProgreso(conRondaEnCurso = true): void {

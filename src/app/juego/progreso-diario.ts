@@ -8,6 +8,8 @@ export interface ProgresoDelDia {
   resultados: Resultado[];
   /** La ronda que quedó a medias (si se recargó la página en medio de un tema). */
   enCurso?: { ronda: number; paso: number; intentos: Intento[] };
+  /** La partida terminada ya se guardó en la base (para los resultados de la gente). */
+  enviada?: boolean;
 }
 
 /** Dónde se guarda el progreso. Hoy en el navegador; con cuenta, más adelante en Supabase. */

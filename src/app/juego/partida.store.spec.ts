@@ -6,6 +6,7 @@ import { CATALOGO_MUSICAL, CatalogoMusical, Tema } from '../core/catalogo/catalo
 import { CATALOGO_PUBLICADO } from '../core/catalogo/catalogo-publicado';
 import { VIDEOS_TEMA, VideoTema, VideosDeTemas } from '../core/catalogo/videos-tema';
 import { hoyAR } from '../core/util/fechas';
+import { ESTADISTICAS, EstadisticasRepo } from './estadisticas/estadisticas';
 import { MODO_JUEGO, ModoJuego } from './modos/modo-juego';
 import { PartidaStore } from './partida.store';
 import { PROGRESO_DIARIO, ProgresoDelDia, ProgresoRepo } from './progreso-diario';
@@ -33,6 +34,10 @@ function crearStore(
     reproducciones: 12_345_678,
   }),
   progreso = new ProgresoEnMemoria(),
+  estadisticas: EstadisticasRepo = {
+    guardarPartida: vi.fn(async () => {}),
+    delDia: async () => ({ jugadores: 0, puntos: [], temas: [] }),
+  },
 ) {
   const modo: ModoJuego = {
     prepararPartida: vi.fn(async () => {}),
@@ -66,9 +71,10 @@ function crearStore(
       { provide: ClipPlayerService, useValue: player },
       { provide: VIDEOS_TEMA, useValue: { buscar: buscarVideo } satisfies VideosDeTemas },
       { provide: PROGRESO_DIARIO, useValue: progreso },
+      { provide: ESTADISTICAS, useValue: estadisticas },
     ],
   });
-  return { store: TestBed.inject(PartidaStore), player, modo, progreso };
+  return { store: TestBed.inject(PartidaStore), player, modo, progreso, estadisticas };
 }
 
 const elegido = (t: Tema) => t;
@@ -234,6 +240,42 @@ describe('PartidaStore', () => {
     expect(otra.store.paso()).toBe(2);
     expect(otra.store.intentos().map((i) => i.tipo)).toEqual(['salto', 'salto']);
     expect(otra.store.objetivo()).toBe(temas[1]);
+  });
+
+  it('al terminar guarda la partida en la base una sola vez', async () => {
+    const { store, progreso, estadisticas } = crearStore();
+    await store.empezar();
+    for (let r = 0; r < RONDAS; r++) {
+      if (r === 1) store.saltar();
+      store.adivinar(temas[r]);
+      store.siguiente();
+      await vaciarPendientes();
+      await vi.waitFor(() => expect(store.estado()).not.toBe('cargando'));
+    }
+    await store.esperarEnvio();
+    expect(estadisticas.guardarPartida).toHaveBeenCalledExactlyOnceWith(hoyAR(), [0, 1, 0]);
+    expect(progreso.guardado?.enviada).toBe(true);
+
+    // Al recargar no lo vuelve a mandar.
+    TestBed.resetTestingModule();
+    crearStore({}, undefined, progreso, estadisticas);
+    await store.esperarEnvio();
+    expect(estadisticas.guardarPartida).toHaveBeenCalledTimes(1);
+  });
+
+  it('si no se pudo guardar en la base, lo reintenta al volver', async () => {
+    const terminada = new ProgresoEnMemoria({
+      fecha: hoyAR(),
+      resultados: temas.map((tema) => ({ tema, paso: null, puntos: 0 })),
+    });
+    const guardarPartida = vi.fn(async () => {});
+    const { store } = crearStore({}, undefined, terminada, {
+      guardarPartida,
+      delDia: async () => ({ jugadores: 0, puntos: [], temas: [] }),
+    });
+    await store.esperarEnvio();
+    expect(guardarPartida).toHaveBeenCalledWith(hoyAR(), [null, null, null]);
+    expect(terminada.guardado?.enviada).toBe(true);
   });
 
   it('el progreso de otro día no cuenta', () => {
