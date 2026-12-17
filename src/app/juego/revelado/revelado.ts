@@ -1,14 +1,18 @@
 import { Component, computed, input, output } from '@angular/core';
 import { VideoTema, busquedaEnYoutube } from '../../core/catalogo/videos-tema';
 import { PASOS, Resultado } from '../reglas';
+import { Festejo } from '../festejo/festejo';
 import { SegundosPipe } from '../segundos.pipe';
 
 /** Muestra el tema al terminar la ronda, acertado o no. */
 @Component({
   selector: 'app-revelado',
-  imports: [SegundosPipe],
+  imports: [Festejo, SegundosPipe],
   template: `
-    <section class="tarjeta centro">
+    @if (acerto()) {
+      <app-festejo />
+    }
+    <section class="tarjeta centro" [class.festejando]="acerto()">
       <p class="veredicto" [class.ok]="resultado().paso !== null">
         @let paso = resultado().paso;
         @if (paso !== null) {
@@ -43,6 +47,44 @@ import { SegundosPipe } from '../segundos.pipe';
     </section>
   `,
   styles: `
+    /* Contenedor del festejo: el confeti (z-index -1) queda detrás de la tarjeta. */
+    :host {
+      display: block;
+      position: relative;
+      isolation: isolate;
+    }
+    /* Al acertar, el reborde titila entre amarillo, blanco y naranja. */
+    .festejando {
+      border-width: 2px;
+      animation: reborde 1.2s linear infinite;
+    }
+    @keyframes reborde {
+      0%,
+      100% {
+        border-color: #ffd23f;
+        box-shadow:
+          var(--superficie-sombra),
+          0 0 18px rgb(255 210 63 / 0.45);
+      }
+      33% {
+        border-color: #ffffff;
+        box-shadow:
+          var(--superficie-sombra),
+          0 0 18px rgb(255 255 255 / 0.35);
+      }
+      66% {
+        border-color: #ff8c1a;
+        box-shadow:
+          var(--superficie-sombra),
+          0 0 18px rgb(255 140 26 / 0.45);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .festejando {
+        animation: none;
+        border-color: #ffd23f;
+      }
+    }
     .veredicto {
       font-weight: 700;
       color: var(--mal);
@@ -77,6 +119,8 @@ export class Revelado {
   readonly esUltima = input.required<boolean>();
   readonly escucharCompleto = output<void>();
   readonly siguiente = output<void>();
+
+  protected readonly acerto = computed(() => this.resultado().paso !== null);
 
   protected readonly linkYoutube = computed(
     () => this.video()?.url ?? busquedaEnYoutube(this.resultado().tema),
