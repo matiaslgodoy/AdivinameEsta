@@ -1,11 +1,12 @@
 import { Component, afterNextRender, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Sesion } from './core/auth/sesion';
+import { AvisoVersion } from './core/pwa/aviso-version';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  template: `<router-outlet />`,
+  imports: [RouterOutlet, AvisoVersion],
+  template: `<router-outlet /><app-aviso-version />`,
 })
 export class App {
   constructor() {

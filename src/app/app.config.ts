@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
@@ -10,6 +10,7 @@ import { DeezerCatalogo } from './core/deezer/deezer-catalogo';
 import { SupabaseTemasDelDia } from './core/temas-del-dia/supabase-temas-del-dia';
 import { TEMAS_DEL_DIA } from './core/temas-del-dia/temas-del-dia';
 import { YoutubeVideos } from './core/youtube/youtube-videos';
+import { provideServiceWorker } from '@angular/service-worker';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,5 +21,9 @@ export const appConfig: ApplicationConfig = {
     { provide: CATALOGO_PUBLICADO, useExisting: SupabaseCatalogoPublicado },
     { provide: VIDEOS_TEMA, useExisting: YoutubeVideos },
     { provide: TEMAS_DEL_DIA, useExisting: SupabaseTemasDelDia },
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };
