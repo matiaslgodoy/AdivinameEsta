@@ -39,6 +39,10 @@ h1 {
   font-weight: 900;
   text-transform: uppercase;
 }
+h1 .titulo {
+  color: inherit;
+  text-decoration: none;
+}
 h1 span span {
   color: var(--acento);
 }
