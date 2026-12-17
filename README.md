@@ -49,10 +49,15 @@ Requisitos: Node.js 24 (ver `.nvmrc`) y npm 11.
 
 ```bash
 npm install
+cp .env.example .env   # y completá SUPABASE_URL y SUPABASE_CLAVE_PUBLICA
 npm start
 ```
 
 Abrí http://localhost:4200.
+
+> La conexión a Supabase no está en el código: `npm start`, `npm test` y `npm run build`
+> arman `src/app/core/config/config-local.ts` desde `.env` (`scripts/generar-config.mjs`).
+> Ninguno de los dos se sube al repo.
 
 > **Importante:** usá `npm start` (`ng serve`). La API de Deezer no acepta llamadas directas
 > desde el navegador (CORS), así que en desarrollo pasan por el proxy de `proxy.conf.mjs`
@@ -68,7 +73,7 @@ la búsqueda del tema.
 
 ```bash
 npm test        # tests con Vitest
-npx ng build    # build de producción en dist/
+npm run build   # build de producción en dist/
 ```
 
 ## Estructura

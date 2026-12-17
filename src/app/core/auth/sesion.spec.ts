@@ -19,7 +19,8 @@ describe('haySesionPendiente', () => {
   });
 
   it('usa la clave con la que supabase-js guarda la sesión', () => {
-    expect(CLAVE_SESION).toBe('sb-kbpqsvtxdjucxieffkwy-auth-token');
+    // sb-<ref del proyecto>-auth-token (el ref sale de la URL, que está en .env)
+    expect(CLAVE_SESION).toMatch(/^sb-[a-z0-9-]+-auth-token$/);
   });
 });
 

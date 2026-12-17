@@ -30,8 +30,8 @@
     {
       "name": "catalogo-y-temas-del-dia",
       "urls": [
-        "https://kbpqsvtxdjucxieffkwy.supabase.co/rest/v1/catalogo*",
-        "https://kbpqsvtxdjucxieffkwy.supabase.co/rest/v1/temas_del_dia*"
+        "https://*.supabase.co/rest/v1/catalogo*",
+        "https://*.supabase.co/rest/v1/temas_del_dia*"
       ],
       "cacheConfig": {
         "strategy": "freshness",

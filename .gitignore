@@ -43,5 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Claves locales (ver .env.example)
+# Claves y conexiones locales (ver .env.example)
 .env
+/src/app/core/config/config-local.ts
