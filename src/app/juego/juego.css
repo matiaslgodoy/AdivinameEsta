@@ -29,8 +29,18 @@ h1 {
   font-weight: 900;
   text-transform: uppercase;
 }
-h1 span {
+h1 span span {
   color: var(--acento);
+}
+/* El mate reemplaza la última "A". Su cuerpo (boca a pie: 42 de las 64 unidades del dibujo)
+   mide lo mismo que las mayúsculas (~0,7em) y el pie (3 unidades sobre el borde) apoya en la
+   línea base; la bombilla sobresale como un ascendente. */
+h1 .mate {
+  color: var(--acento);
+  width: 1.067em;
+  height: 1.067em;
+  margin-left: -0.06em;
+  vertical-align: -0.05em;
 }
 .sub {
   color: var(--suave);

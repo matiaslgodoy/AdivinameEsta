@@ -5,7 +5,9 @@
         <a routerLink="/perfil">{{ sesion.conCuenta() ? 'Mi perfil' : 'Ingresar' }}</a>
       }
     </nav>
-    <h1>Adivi<span>name</span>Esta</h1>
+    <h1 aria-label="AdivinameEsta">
+      <span aria-hidden="true">Adivi<span>name</span>Est<app-mate class="mate" /></span>
+    </h1>
     <p class="sub">¿Cuánto sabés de rock nacional?</p>
   </header>
 

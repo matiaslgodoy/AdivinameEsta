@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Sesion } from '../core/auth/sesion';
+import { Mate } from '../core/marca/mate';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { Buscador } from './buscador/buscador';
 import { CatalogoJuego } from './catalogo-juego';
@@ -16,7 +17,17 @@ import { SegundosPipe } from './segundos.pipe';
 /** Página del juego: arma la pantalla según el estado de la partida. */
 @Component({
   selector: 'app-juego',
-  imports: [Buscador, Ficha, Intentos, Reproductor, Resultados, Revelado, RouterLink, SegundosPipe],
+  imports: [
+    Mate,
+    Buscador,
+    Ficha,
+    Intentos,
+    Reproductor,
+    Resultados,
+    Revelado,
+    RouterLink,
+    SegundosPipe,
+  ],
   providers: [PartidaStore],
   templateUrl: './juego.html',
   styleUrl: './juego.css',
