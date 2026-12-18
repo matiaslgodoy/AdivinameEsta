@@ -8,9 +8,10 @@ import { VIDEOS_TEMA, VideoTema, VideosDeTemas } from '../core/catalogo/videos-t
 import { hoyAR } from '../core/util/fechas';
 import { ESTADISTICAS, EstadisticasRepo } from './estadisticas/estadisticas';
 import { MODO_JUEGO, ModoJuego } from './modos/modo-juego';
-import { PartidaStore } from './partida.store';
+import { CatalogoJuego } from './catalogo-juego';
+import { DETALLE_VIGENTE_MS, PartidaStore } from './partida.store';
 import { PROGRESO_DIARIO, ProgresoDelDia, ProgresoRepo } from './progreso-diario';
-import { RONDAS } from './reglas';
+import { PASOS, RONDAS, resultadoDeRonda } from './reglas';
 
 const temas = Array.from({ length: RONDAS }, (_, i) =>
   temaDePrueba(i + 1, `Tema ${i + 1}`, 'Soda Stereo'),
@@ -44,10 +45,12 @@ function crearStore(
     guardarPartida: vi.fn(async () => {}),
     delDia: async () => ({ jugadores: 0, puntos: [], temas: [] }),
   },
+  conModo: Partial<ModoJuego> = {},
 ) {
   const modo: ModoJuego = {
     prepararPartida: vi.fn(async () => {}),
     temaDeRonda: async (i) => ({ tema: temas[i] }),
+    ...conModo,
   };
   const musica: CatalogoMusical = {
     cargarCatalogo: async () => ({
@@ -67,6 +70,8 @@ function crearStore(
     reproducir: vi.fn(async () => {}),
     extender: vi.fn(() => false),
     detener: vi.fn(),
+    precargar: vi.fn(),
+    olvidarPrecarga: vi.fn(),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -180,16 +185,100 @@ describe('PartidaStore', () => {
     expect(store.puntaje()).toBe(RONDAS * 100);
   });
 
-  it('si Deezer falla muestra el error y permite reintentar', async () => {
+  it('si no se pueden preparar los temas muestra el error', async () => {
+    const falla = async () => {
+      throw new Error('Deezer caído');
+    };
+    const { store } = crearStore({}, undefined, undefined, undefined, { prepararPartida: falla });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await store.empezar();
+    expect(store.estado()).toBe('error');
+    expect(store.mensajeError()).toBe('Deezer caído');
+  });
+
+  it('no espera el catálogo: la ficha completa fans y dificultad cuando llega', async () => {
+    let entregar!: () => void;
+    const llega = new Promise<void>((r) => (entregar = r));
+    const { store } = crearStore({
+      cargarCatalogo: async () => {
+        await llega;
+        return { artistas: [{ id: 1, nombre: 'Soda Stereo', fans: 1_776_756 }], temas };
+      },
+    });
+    await store.empezar();
+    expect(store.estado()).toBe('jugando');
+    expect(store.ficha()?.anio).toBe('1985');
+    expect(store.ficha()?.fans).toBeNull();
+    entregar();
+    await TestBed.inject(CatalogoJuego).cargar();
+    expect(store.ficha()?.fans).toBe('1,8 M');
+    expect(store.ficha()?.nivel).not.toBeNull();
+  });
+
+  it('si falla el catálogo igual se juega (el buscador ofrece reintentar)', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { store } = crearStore({
       cargarCatalogo: async () => {
         throw new Error('Deezer caído');
       },
     });
-    vi.spyOn(console, 'error').mockImplementation(() => {});
     await store.empezar();
-    expect(store.estado()).toBe('error');
-    expect(store.mensajeError()).toBe('Deezer caído');
+    expect(store.estado()).toBe('jugando');
+    expect(TestBed.inject(CatalogoJuego).fallo()).toBe(true);
+  });
+
+  it('usa el audio que ya pidió el modo si todavía no venció', async () => {
+    const detalleTema = vi.fn(async () => ({ preview: 'https://audio/otro.mp3' }));
+    const { store, modo, player } = crearStore({ detalleTema });
+    modo.temaDeRonda = async (i) => ({
+      tema: temas[i],
+      detalle: { preview: 'https://audio/del-modo.mp3' },
+      detalleEn: Date.now(),
+    });
+    await store.empezar();
+    expect(player.cargar).toHaveBeenCalledWith('https://audio/del-modo.mp3');
+    expect(detalleTema).not.toHaveBeenCalled();
+  });
+
+  it('mientras se juega un tema, precarga el audio del que sigue', async () => {
+    const detalleTema = vi.fn(async (id: number) => ({ preview: `https://audio/${id}-fresco.mp3` }));
+    const { store, player } = crearStore({ detalleTema });
+    await store.empezar();
+    await vaciarPendientes();
+    expect(player.precargar).toHaveBeenCalledWith('https://audio/2-fresco.mp3');
+
+    // Al pasar al segundo, usa lo precargado: no vuelve a pedir el detalle.
+    store.saltar();
+    for (let p = 1; p < PASOS.length; p++) store.saltar();
+    expect(store.estado()).toBe('revelado');
+    store.siguiente();
+    await vaciarPendientes();
+    expect(player.cargar).toHaveBeenLastCalledWith('https://audio/2-fresco.mp3');
+    expect(detalleTema.mock.calls.filter(([id]) => id === 2)).toHaveLength(1);
+  });
+
+  it('en el último tema no precarga nada', async () => {
+    const progreso = new ProgresoEnMemoria({
+      fecha: hoyAR(),
+      resultados: temas.slice(0, RONDAS - 1).map((t) => resultadoDeRonda(t, null, [])),
+    });
+    const { store, player } = crearStore({}, undefined, progreso);
+    await store.empezar();
+    await vaciarPendientes();
+    expect(store.ronda()).toBe(RONDAS);
+    expect(player.precargar).not.toHaveBeenCalled();
+  });
+
+  it('si el audio que pidió el modo es viejo, lo vuelve a pedir', async () => {
+    const detalleTema = vi.fn(async () => ({ preview: 'https://audio/nuevo.mp3' }));
+    const { store, modo, player } = crearStore({ detalleTema });
+    modo.temaDeRonda = async (i) => ({
+      tema: temas[i],
+      detalle: { preview: 'https://audio/vencido.mp3' },
+      detalleEn: Date.now() - DETALLE_VIGENTE_MS - 1,
+    });
+    await store.empezar();
+    expect(player.cargar).toHaveBeenCalledWith('https://audio/nuevo.mp3');
   });
 
   it('prepara la partida de hoy (los mismos temas para todos)', async () => {

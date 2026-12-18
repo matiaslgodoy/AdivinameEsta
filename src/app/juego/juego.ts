@@ -45,6 +45,11 @@ export class Juego {
   protected readonly player = inject(ClipPlayerService);
   protected readonly catalogo = inject(CatalogoJuego);
 
+  /** El catálogo baja mientras ya se escucha el primer tema: el buscador avisa si falta. */
+  protected readonly estadoCatalogo = computed(() =>
+    this.catalogo.cargado() ? 'listo' : this.catalogo.fallo() ? 'fallo' : 'cargando',
+  );
+
   protected readonly PASOS = PASOS;
   protected readonly RONDAS = RONDAS;
   protected readonly DURACION_TOTAL = DURACION_TOTAL;
@@ -70,6 +75,9 @@ export class Juego {
 
   private readonly progreso = inject(PROGRESO_DIARIO);
 
+  protected recargarCatalogo(): void {
+    this.catalogo.cargar().catch((e) => console.warn('No se pudo cargar el catálogo', e));
+  }
   private readonly reglas = viewChild.required(DialogoReglas);
 
   protected readonly rondasJugadas = computed(() => this.partida.resultados().length);

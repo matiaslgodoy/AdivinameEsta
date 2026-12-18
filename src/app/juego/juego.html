@@ -78,8 +78,10 @@
 
           <app-buscador
             [opciones]="catalogo.opciones()"
+            [estado]="estadoCatalogo()"
             [excluidas]="partida.clavesProbadas()"
             (elegido)="partida.adivinar($event)"
+            (reintentar)="recargarCatalogo()"
           />
 
           <button class="secundario" (click)="partida.saltar()">

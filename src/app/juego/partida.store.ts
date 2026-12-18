@@ -1,12 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
-import { CATALOGO_MUSICAL, Tema } from '../core/catalogo/catalogo-musical';
+import { CATALOGO_MUSICAL, DetalleTema, Tema } from '../core/catalogo/catalogo-musical';
 import { VIDEOS_TEMA, VideoTema } from '../core/catalogo/videos-tema';
 import { hoyAR } from '../core/util/fechas';
 import { CatalogoJuego } from './catalogo-juego';
 import { ESTADISTICAS } from './estadisticas/estadisticas';
 import { Ficha, armarFicha } from './ficha/armar-ficha';
-import { MODO_JUEGO } from './modos/modo-juego';
+import { MODO_JUEGO, TemaDeRonda } from './modos/modo-juego';
 import { PROGRESO_DIARIO } from './progreso-diario';
 import {
   Intento,
@@ -25,6 +25,8 @@ export type EstadoPartida = 'inicio' | 'cargando' | 'jugando' | 'revelado' | 'fi
 
 /** Duración del preview completo de Deezer. */
 const PREVIEW_COMPLETO = 30;
+/** Los links de audio de Deezer vencen a los ~15 min: uno más viejo que esto se vuelve a pedir. */
+export const DETALLE_VIGENTE_MS = 10 * 60 * 1000;
 
 /**
  * Estado y flujo de la partida del día. Se provee en el componente `Juego`.
@@ -50,10 +52,17 @@ export class PartidaStore {
   readonly objetivo = signal<Tema | null>(null);
   readonly intentos = signal<Intento[]>([]);
   readonly resultados = signal<Resultado[]>([]);
-  readonly ficha = signal<Ficha | null>(null);
+  /** Tema y año de la ficha; los fans y la dificultad aparecen cuando llega el catálogo. */
+  private readonly datosFicha = signal<{ tema: Tema; fecha?: string } | null>(null);
+  readonly ficha = computed<Ficha | null>(() => {
+    const datos = this.datosFicha();
+    return datos ? armarFicha(datos.tema, this.catalogo.artistas(), datos.fecha) : null;
+  });
   /** Video del tema en YouTube: `undefined` mientras se busca, `null` si no se encontró. */
   readonly video = signal<VideoTema | null | undefined>(undefined);
   private temaEnCurso: Tema | null = null;
+  /** Detalle (audio firmado) del tema que sigue, pedido mientras se juega el actual. */
+  private precarga: { ronda: number; detalle: DetalleTema; en: number } | null = null;
   /** Envío de la partida terminada a la base (los resultados de la gente la esperan). */
   private envio: Promise<void> = Promise.resolve();
   private enviando: string | null = null;
@@ -73,7 +82,10 @@ export class PartidaStore {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.player.detener());
+    inject(DestroyRef).onDestroy(() => {
+      this.player.detener();
+      this.player.olvidarPrecarga();
+    });
     this.restaurar();
     // Se adelanta la carga mientras el jugador lee la intro: "Arrancar" casi no espera.
     if (this.estado() !== 'fin') void this.preparar();
@@ -99,18 +111,22 @@ export class PartidaStore {
     this.estado.set('cargando');
     this.paso.set(0);
     this.intentos.set([]);
-    this.ficha.set(null);
+    this.datosFicha.set(null);
     this.video.set(undefined);
     const i = this.resultados().length;
     try {
-      const { tema, anio } = await this.modo.temaDeRonda(i);
+      const ronda = await this.modo.temaDeRonda(i);
+      const { tema, anio } = ronda;
       // YouTube va en paralelo y no frena la ronda: la ficha lo muestra cuando llega.
       void this.buscarVideo(tema);
-      // El detalle trae un link de audio recién firmado (los del catálogo pueden estar vencidos).
-      const detalle = await this.musica.detalleTema(tema.id).catch(() => null);
+      // El detalle trae un link de audio recién firmado (los del catálogo pueden estar
+      // vencidos). Si ya se pidió hace poco (el modo o la precarga), se usa ese.
+      const detalle =
+        this.detalleGuardado(i, ronda) ??
+        (await this.musica.detalleTema(tema.id).catch(() => null));
       await this.player.cargar(detalle?.preview || tema.preview);
       const fecha = anio ? String(anio) : detalle?.fechaLanzamiento;
-      this.ficha.set(armarFicha(tema, this.catalogo.artistas(), fecha));
+      this.datosFicha.set({ tema, fecha });
       this.objetivo.set(tema);
       this.ronda.set(i + 1);
       // Si recargó en medio de este tema, vuelve con los intentos que ya había usado.
@@ -120,8 +136,38 @@ export class PartidaStore {
         this.intentos.set(enCurso.intentos);
       }
       this.estado.set('jugando');
+      void this.precargarSiguiente(i + 1);
     } catch (e) {
       this.mostrarError(e);
+    }
+  }
+
+  /** Un detalle ya pedido (por el modo o por la precarga) que todavía no venció. */
+  private detalleGuardado(i: number, ronda: TemaDeRonda): DetalleTema | undefined {
+    const guardados = [
+      this.precarga?.ronda === i ? this.precarga : null,
+      ronda.detalle ? { detalle: ronda.detalle, en: ronda.detalleEn ?? 0 } : null,
+    ];
+    return guardados.find((g) => g && Date.now() - g.en < DETALLE_VIGENTE_MS)?.detalle;
+  }
+
+  /**
+   * Mientras se juega un tema, va pidiendo el audio del que sigue: así "Siguiente" no
+   * espera. Si algo falla no pasa nada: la ronda lo vuelve a pedir al empezar.
+   */
+  private async precargarSiguiente(i: number): Promise<void> {
+    if (i >= RONDAS) return;
+    try {
+      const ronda = await this.modo.temaDeRonda(i);
+      let detalle = this.detalleGuardado(i, ronda);
+      if (!detalle) {
+        const en = Date.now();
+        detalle = await this.musica.detalleTema(ronda.tema.id);
+        this.precarga = { ronda: i, detalle, en };
+      }
+      this.player.precargar(detalle.preview || ronda.tema.preview);
+    } catch (e) {
+      console.warn('No se pudo precargar el tema que sigue', e);
     }
   }
 
@@ -176,17 +222,16 @@ export class PartidaStore {
   }
 
   /**
-   * Carga el catálogo y los temas del día (en paralelo). Si ya se está cargando para hoy,
-   * devuelve esa misma carga; si falla, la próxima vez vuelve a probar.
+   * Prepara los temas de hoy. El catálogo (para el buscador y la ficha) se pide a la vez
+   * pero no se espera: la ronda puede arrancar antes, y si falla el buscador ofrece reintentar.
+   * Si ya se está preparando para hoy, devuelve esa misma carga; si falla, la próxima vez
+   * vuelve a probar.
    */
   private preparar(): Promise<void> {
     const fecha = this.fecha();
     if (this.preparacion?.fecha !== fecha) {
-      const promesa = (async () => {
-        const catalogo = this.catalogo.cargar();
-        catalogo.catch(() => {}); // si falla, el error sale por el await de abajo
-        await Promise.all([catalogo, this.modo.prepararPartida(fecha)]);
-      })();
+      this.catalogo.cargar().catch((e) => console.warn('No se pudo cargar el catálogo', e));
+      const promesa = (async () => this.modo.prepararPartida(fecha))();
       promesa.catch(() => {
         if (this.preparacion?.promesa === promesa) this.preparacion = null;
       });

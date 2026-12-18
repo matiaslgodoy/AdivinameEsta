@@ -17,18 +17,18 @@ function fila(orden: number, id: number, anio: number | null = null): TemaDelDia
   return { fecha: HOY, orden, deezerTrackId: id, titulo: '', artista: '', anio, dificultad: 3 };
 }
 
+/** Como Deezer: el detalle trae el audio recién firmado y el tema entero. */
+const detalleDeDeezer: CatalogoMusical['detalleTema'] = async (id) => ({
+  preview: `https://audio/${id}-fresco.mp3`,
+  tema: catalogo.find((t) => t.id === id),
+});
+
 async function crearModo(
   delDia: TemasDelDiaRepo['delDia'],
-  detalle?: CatalogoMusical['detalleTema'],
+  detalle: CatalogoMusical['detalleTema'] = detalleDeDeezer,
+  { cargarCatalogo = true, cargarCatalogoCon = async () => ({ artistas, temas: catalogo }) } = {},
 ) {
-  const musica: CatalogoMusical = {
-    cargarCatalogo: async () => ({ artistas, temas: catalogo }),
-    detalleTema:
-      detalle ??
-      (async () => {
-        throw new Error('no debería pedirse');
-      }),
-  };
+  const musica: CatalogoMusical = { cargarCatalogo: cargarCatalogoCon, detalleTema: detalle };
   TestBed.configureTestingModule({
     providers: [
       ModoDiario,
@@ -37,7 +37,7 @@ async function crearModo(
       { provide: TEMAS_DEL_DIA, useValue: { delDia } as Partial<TemasDelDiaRepo> },
     ],
   });
-  await TestBed.inject(CatalogoJuego).cargar();
+  if (cargarCatalogo) await TestBed.inject(CatalogoJuego).cargar();
   return TestBed.inject(ModoDiario);
 }
 
@@ -50,6 +50,42 @@ describe('ModoDiario', () => {
     await modo.prepararPartida(HOY);
     expect(await idsDeLaPartida(modo)).toEqual([21, 10, 32]);
     expect((await modo.temaDeRonda(0)).anio).toBe(1969);
+    // Con el audio recién pedido, así la ronda no lo vuelve a pedir.
+    expect((await modo.temaDeRonda(0)).detalle?.preview).toBe('https://audio/21-fresco.mp3');
+  });
+
+  it('con temas del día no espera el catálogo (que tarda la primera vez)', async () => {
+    const modo = await crearModo(
+      async () => [fila(1, 21), fila(2, 10), fila(3, 32)],
+      detalleDeDeezer,
+      { cargarCatalogo: false, cargarCatalogoCon: () => new Promise(() => {}) },
+    );
+    await modo.prepararPartida(HOY);
+    expect(await idsDeLaPartida(modo)).toEqual([21, 10, 32]);
+    expect(TestBed.inject(CatalogoJuego).cargado()).toBe(false);
+  });
+
+  it('cuando llega el catálogo, suma al buscador los temas del día', async () => {
+    let entregar!: () => void;
+    const llega = new Promise<void>((r) => (entregar = r));
+    const deFuera = temaDePrueba(999, 'Raro', 'Banda 9', 9);
+    const modo = await crearModo(
+      async () => [fila(1, 999), fila(2, 10), fila(3, 20)],
+      async (id) => ({ preview: '', tema: id === 999 ? deFuera : catalogo.find((t) => t.id === id) }),
+      {
+        cargarCatalogo: false,
+        cargarCatalogoCon: async () => {
+          await llega;
+          return { artistas, temas: catalogo };
+        },
+      },
+    );
+    await modo.prepararPartida(HOY);
+    const juego = TestBed.inject(CatalogoJuego);
+    entregar();
+    await juego.cargar();
+    await Promise.resolve();
+    expect(juego.opciones().some((o) => o.tema.id === 999)).toBe(true);
   });
 
   it('pide a Deezer el tema que no está en el catálogo', async () => {

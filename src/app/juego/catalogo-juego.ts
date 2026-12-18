@@ -23,18 +23,26 @@ export class CatalogoJuego {
   readonly actualizadoEn = signal<string | null>(null);
 
   readonly cargado = computed(() => this.artistas().length > 0);
+  /** La última carga falló (el buscador ofrece reintentar). */
+  readonly fallo = signal(false);
   /** Opciones del buscador: solo rock nacional de la lista, sin versiones repetidas. */
   readonly opciones = computed(() => armarOpciones(this.temas()));
 
   private carga: Promise<void> | null = null;
+  /** Temas que se tienen que poder elegir aunque no vengan en el catálogo (ver `asegurar`). */
+  private readonly asegurados: Tema[] = [];
 
   /** Carga una sola vez, aunque lo pidan varios a la vez; si falla, el próximo vuelve a probar. */
   cargar(): Promise<void> {
     if (this.cargado()) return Promise.resolve();
-    this.carga ??= this.traer().catch((e) => {
-      this.carga = null;
-      throw e;
-    });
+    if (!this.carga) {
+      this.fallo.set(false);
+      this.carga = this.traer().catch((e) => {
+        this.carga = null;
+        this.fallo.set(true);
+        throw e;
+      });
+    }
     return this.carga;
   }
 
@@ -72,14 +80,23 @@ export class CatalogoJuego {
   private poner({ artistas, temas }: Catalogo): void {
     this.temas.set(temas);
     this.artistas.set(artistas);
+    this.sumarAsegurados();
   }
 
   /**
    * Suma al buscador temas que no estaban en el catálogo (ej. un tema del día que ya no
    * está entre los populares de Deezer): el tema que suena siempre se tiene que poder elegir.
+   * Se puede llamar antes de que llegue el catálogo: quedan anotados y se suman al cargarlo.
    */
   asegurar(temas: readonly Tema[]): void {
-    const faltan = temas.filter((t) => !this.temaPorId(t.id));
+    for (const t of temas) {
+      if (!this.asegurados.some((a) => a.id === t.id)) this.asegurados.push(t);
+    }
+    this.sumarAsegurados();
+  }
+
+  private sumarAsegurados(): void {
+    const faltan = this.asegurados.filter((t) => !this.temaPorId(t.id));
     if (faltan.length) this.temas.update((lista) => [...lista, ...faltan]);
   }
 

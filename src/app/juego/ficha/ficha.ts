@@ -14,7 +14,7 @@ import { Ficha as DatosFicha } from './armar-ficha';
       </div>
       <div>
         <span>Fans de la banda</span>
-        <strong>{{ ficha().fans }}</strong>
+        <strong [class.cargando]="ficha().fans === null">{{ ficha().fans ?? '…' }}</strong>
       </div>
       <div>
         <span>Vistas en YouTube</span>
@@ -22,8 +22,12 @@ import { Ficha as DatosFicha } from './armar-ficha';
       </div>
       <div>
         <span>Dificultad</span>
-        <strong [style.color]="ficha().nivel.color">{{ ficha().nivel.nombre }}</strong>
-        <small>par {{ ficha().nivel.par }}</small>
+        @if (ficha().nivel; as nivel) {
+          <strong [style.color]="nivel.color">{{ nivel.nombre }}</strong>
+          <small>par {{ nivel.par }}</small>
+        } @else {
+          <strong class="cargando">…</strong>
+        }
       </div>
     </section>
   `,

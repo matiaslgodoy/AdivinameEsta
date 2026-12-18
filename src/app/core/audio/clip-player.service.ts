@@ -12,20 +12,48 @@ export class ClipPlayerService {
   private resolver: (() => void) | null = null;
   /** Hasta qué segundo suena el fragmento actual. */
   private limite = 0;
+  /** El audio del tema que sigue, que se va bajando mientras se juega el actual. */
+  private precargado: { url: string; audio: HTMLAudioElement; listo: Promise<void> } | null =
+    null;
 
   /** Segundos reproducidos del fragmento actual (para la barra de progreso). */
   readonly posicion = signal(0);
   readonly sonando = signal(false);
 
+  /** Deja listo el audio para reproducir. Si ya se estaba precargando, usa ese. */
   cargar(url: string): Promise<void> {
     this.detener();
     this.posicion.set(0); // la barra del tema nuevo arranca vacía
+    const previo = this.precargado?.url === url ? this.precargado : null;
+    this.precargado = null;
+    const { audio, listo } = previo ?? this.bajar(url);
+    this.audio = audio;
+    return listo;
+  }
+
+  /**
+   * Empieza a bajar el audio del tema que sigue sin tocar el que suena. Si después se
+   * `cargar` la misma URL, arranca con lo que ya bajó. Solo se guarda uno.
+   */
+  precargar(url: string): void {
+    if (this.precargado?.url === url) return;
+    this.olvidarPrecarga();
+    const { audio, listo } = this.bajar(url);
+    listo.catch(() => {}); // si falla, `cargar` lo va a avisar
+    this.precargado = { url, audio, listo };
+  }
+
+  olvidarPrecarga(): void {
+    this.precargado?.audio.removeAttribute('src');
+    this.precargado = null;
+  }
+
+  private bajar(url: string): { audio: HTMLAudioElement; listo: Promise<void> } {
     const audio = new Audio();
     audio.preload = 'auto';
     audio.volume = 0.8;
     audio.src = url;
-    this.audio = audio;
-    return new Promise((resolve, reject) => {
+    const listo = new Promise<void>((resolve, reject) => {
       const ok = () => {
         limpiar();
         resolve();
@@ -44,6 +72,7 @@ export class ClipPlayerService {
       audio.addEventListener('error', mal, { once: true });
       audio.load();
     });
+    return { audio, listo };
   }
 
   /** Reproduce desde el segundo 0 hasta `segundos`. */

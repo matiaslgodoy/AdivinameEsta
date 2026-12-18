@@ -8,7 +8,17 @@
   (keydown)="onTecla($event)"
 />
 @if (mostrarLista()) {
-  @if (!sugerencias().length) {
+  @if (estado() === 'cargando') {
+    <ul class="sugerencias">
+      <li class="vacia">Cargando los temas…</li>
+    </ul>
+  } @else if (estado() === 'fallo') {
+    <ul class="sugerencias">
+      <li class="vacia" (mousedown)="$event.preventDefault(); reintentar.emit()">
+        No se pudieron cargar los temas. <u>Reintentar</u>
+      </li>
+    </ul>
+  } @else if (!sugerencias().length) {
     <ul class="sugerencias">
       <li class="vacia">No hay temas de la lista con ese nombre</li>
     </ul>

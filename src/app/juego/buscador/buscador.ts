@@ -16,7 +16,11 @@ export class Buscador {
   /** Claves de temas que no se sugieren (los ya probados). */
   readonly excluidas = input<ReadonlySet<string>>(new Set());
   readonly placeholder = input('Escribí el tema o la banda de rock nacional…');
+  /** Si los temas todavía están llegando (o no se pudieron traer). */
+  readonly estado = input<'listo' | 'cargando' | 'fallo'>('listo');
   readonly elegido = output<Tema>();
+  /** Tocó "Reintentar" después de que fallara la carga de los temas. */
+  readonly reintentar = output<void>();
 
   protected readonly consulta = signal('');
   protected readonly resaltado = signal(0);
