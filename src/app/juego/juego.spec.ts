@@ -7,7 +7,7 @@ import { MODO_JUEGO } from './modos/modo-juego';
 import { Juego } from './juego';
 
 describe('Juego', () => {
-  it('muestra la pantalla de inicio', async () => {
+  it('muestra las reglas en un diálogo', async () => {
     TestBed.configureTestingModule({
       imports: [Juego],
       providers: [
@@ -23,7 +23,7 @@ describe('Juego', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('Adivin');
-    expect(el.querySelector('.cuenta button')?.getAttribute('aria-label')).toBe('Ingresar');
-    expect(el.querySelector('.tarjeta button')?.textContent).toContain('¡Arrancar!');
+    expect(el.querySelector('.cuenta button')?.getAttribute('aria-label')).toBe('¿Cómo se juega?');
+    expect(el.querySelector('dialog .primario')?.textContent).toContain('¡Arrancar!');
   });
 });

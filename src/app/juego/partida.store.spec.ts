@@ -25,6 +25,12 @@ class ProgresoEnMemoria implements ProgresoRepo {
   guardar(p: ProgresoDelDia) {
     this.guardado = structuredClone(p);
   }
+  reglasOcultas() {
+    return false;
+  }
+  ocultarReglas() {
+    /* no hace falta */
+  }
 }
 
 function crearStore(

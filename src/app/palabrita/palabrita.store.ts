@@ -38,8 +38,12 @@ export class PalabritaStore {
 
   /** Las palabras ya probadas. */
   readonly intentos = signal<string[]>([]);
-  /** Lo que está escribiendo (todavía sin mandar). */
-  readonly actual = signal('');
+  /** Los casilleros de la fila que está escribiendo ('' = vacío); se puede escribir en cualquiera. */
+  readonly letras = signal<string[]>([]);
+  /** Casillero elegido (donde cae la próxima letra). Igual al largo = fila llena, al final. */
+  readonly cursor = signal(0);
+  /** Lo que está escribiendo (todavía sin mandar), sin los casilleros vacíos. */
+  readonly actual = computed(() => this.letras().join(''));
   /** Aviso corto arriba del tablero ("No conozco esa palabra"…). */
   readonly aviso = signal<string | null>(null);
   /** Cambia cada vez que hay que sacudir la fila (intento rechazado). */
@@ -91,6 +95,7 @@ export class PalabritaStore {
       }
       void this.diccionario.cargar(palabra.length); // se baja mientras lee las reglas
       this.palabra.set(palabra);
+      this.vaciarFila();
       this.intentos.set(this.progreso.leer(fecha)?.intentos ?? []);
       this.cargada.set('ok');
       this.enviarPartida();
@@ -100,17 +105,47 @@ export class PalabritaStore {
     }
   }
 
-  /** Una tecla (física o de la pantalla): letra, "Enter" o "Backspace". */
+  private get puedeEscribir(): boolean {
+    return this.estado() === 'jugando' && this.revelando() === null;
+  }
+
+  /** Una tecla (física o de la pantalla): letra, "Enter", "Backspace" o flechas ← →. */
   tecla(tecla: string): void {
-    if (this.estado() !== 'jugando' || this.revelando() !== null) return;
+    if (!this.puedeEscribir) return;
+    const cursor = this.cursor();
+    const largo = this.largo();
     if (tecla === 'Enter') {
       void this.enviar();
     } else if (tecla === 'Backspace') {
-      this.actual.update((a) => a.slice(0, -1));
+      // Borra el casillero elegido; si está vacío, el de la izquierda (y se para ahí).
+      const i = cursor < largo && this.letras()[cursor] ? cursor : cursor - 1;
+      if (i < 0) return;
+      this.ponerLetra(i, '');
+      this.cursor.set(i);
+    } else if (tecla === 'ArrowLeft') {
+      this.cursor.set(Math.max(0, cursor - 1));
+    } else if (tecla === 'ArrowRight') {
+      this.cursor.set(Math.min(largo - 1, cursor + 1));
     } else {
       const letra = letraDeTecla(tecla);
-      if (letra && this.actual().length < this.largo()) this.actual.update((a) => a + letra);
+      if (!letra || cursor >= largo) return;
+      this.ponerLetra(cursor, letra);
+      this.cursor.set(cursor + 1);
     }
+  }
+
+  /** Elige un casillero de la fila actual (con un click) para escribir ahí. */
+  elegirCasillero(i: number): void {
+    if (this.puedeEscribir && i >= 0 && i < this.largo()) this.cursor.set(i);
+  }
+
+  private ponerLetra(i: number, letra: string): void {
+    this.letras.update((l) => l.map((x, j) => (j === i ? letra : x)));
+  }
+
+  private vaciarFila(): void {
+    this.letras.set(Array.from({ length: this.largo() }, () => ''));
+    this.cursor.set(0);
   }
 
   /** Manda lo escrito: si es válido lo suma a los intentos y da vuelta la fila. */
@@ -130,7 +165,7 @@ export class PalabritaStore {
 
     const fila = this.intentos().length;
     this.intentos.update((i) => [...i, intento]);
-    this.actual.set('');
+    this.vaciarFila();
     this.progreso.guardar({ fecha: this.fecha(), intentos: this.intentos() });
     this.revelando.set(fila);
     setTimeout(() => {

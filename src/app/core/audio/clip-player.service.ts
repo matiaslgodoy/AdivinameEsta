@@ -19,6 +19,7 @@ export class ClipPlayerService {
 
   cargar(url: string): Promise<void> {
     this.detener();
+    this.posicion.set(0); // la barra del tema nuevo arranca vacía
     const audio = new Audio();
     audio.preload = 'auto';
     audio.volume = 0.8;

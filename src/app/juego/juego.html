@@ -1,7 +1,7 @@
 <main class="contenedor">
   <header>
     <nav class="cuenta" aria-label="Tu cuenta">
-      <a routerLink="/" class="inicio" aria-label="Todos los juegos">
+      <a routerLink="/" class="redondo" aria-label="Todos los juegos">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <rect x="4" y="4" width="7" height="7" rx="1.5" />
           <rect x="13" y="4" width="7" height="7" rx="1.5" />
@@ -9,7 +9,12 @@
           <rect x="13" y="13" width="7" height="7" rx="1.5" />
         </svg>
       </a>
-      <app-menu-usuario />
+      <div class="derecha">
+        <button type="button" class="redondo" aria-label="¿Cómo se juega?" (click)="abrirReglas()">
+          <span aria-hidden="true">?</span>
+        </button>
+        <app-menu-usuario />
+      </div>
     </nav>
     <h1>
       <a routerLink="/" class="titulo" aria-label="AdivinameEsta: ir a todos los juegos">
@@ -39,22 +44,7 @@
 
     @switch (partida.estado()) {
       @case ('inicio') {
-        <section class="tarjeta centro">
-          <p>
-            Escuchás un fragmento de <strong>{{ PASOS[0] | segundos }}</strong>. Si no la sacás, el
-            fragmento se alarga hasta <strong>{{ DURACION_TOTAL | segundos }}</strong>.
-          </p>
-          <p>
-            Cada día hay {{ RONDAS }} temas nuevos, los mismos para todos. Cuanto antes aciertes,
-            más puntos.
-          </p>
-          <button class="primario grande" (click)="partida.empezar()">
-            {{ partida.empezada() ? 'Seguir jugando' : '¡Arrancar!' }}
-          </button>
-          @if (partida.ronda()) {
-            <small>Ya jugaste {{ partida.ronda() }} de {{ RONDAS }} temas de hoy.</small>
-          }
-        </section>
+        <section class="tarjeta centro"><div class="spinner" aria-label="Cargando"></div></section>
       }
 
       @case ('cargando') {
@@ -124,6 +114,20 @@
       }
     }
   }
+
+  <app-dialogo-reglas [boton]="botonReglas()" (cerrado)="reglasCerradas($event)">
+    <p>
+      Escuchás un fragmento de <strong>{{ PASOS[0] | segundos }}</strong>. Si no la sacás, el
+      fragmento se alarga hasta <strong>{{ DURACION_TOTAL | segundos }}</strong>.
+    </p>
+    <p>
+      Cada día hay {{ RONDAS }} temas nuevos, los mismos para todos. Cuanto antes aciertes, más
+      puntos.
+    </p>
+    @if (rondasJugadas() && partida.estado() !== 'fin') {
+      <p class="aclaracion">Ya jugaste {{ rondasJugadas() }} de {{ RONDAS }} temas de hoy.</p>
+    }
+  </app-dialogo-reglas>
 
   <footer>
     Fragmentos de audio provistos por

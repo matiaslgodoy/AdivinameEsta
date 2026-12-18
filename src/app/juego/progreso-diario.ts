@@ -17,13 +17,34 @@ export interface ProgresoRepo {
   /** El progreso de esa fecha, o null si todavía no jugó. */
   leer(fecha: string): ProgresoDelDia | null;
   guardar(progreso: ProgresoDelDia): void;
+  /** ¿Marcó "No volver a ver esto" en las reglas? Solo en el navegador, nunca en la base. */
+  reglasOcultas(): boolean;
+  ocultarReglas(ocultar: boolean): void;
 }
 
 const CLAVE = 'adiviname-esta:progreso-diario:v1';
+const CLAVE_REGLAS = 'adiviname-esta:rock-nacional:reglas-ocultas';
 
 /** Progreso en localStorage. Guarda solo el último día jugado. */
 export class ProgresoLocal implements ProgresoRepo {
-  constructor(private readonly almacen: Pick<Storage, 'getItem' | 'setItem'>) {}
+  constructor(private readonly almacen: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>) {}
+
+  reglasOcultas(): boolean {
+    try {
+      return !!this.almacen.getItem(CLAVE_REGLAS);
+    } catch {
+      return false; // si no se puede leer, se muestran
+    }
+  }
+
+  ocultarReglas(ocultar: boolean): void {
+    try {
+      if (ocultar) this.almacen.setItem(CLAVE_REGLAS, '1');
+      else this.almacen.removeItem(CLAVE_REGLAS);
+    } catch {
+      /* bloqueado: no pasa nada */
+    }
+  }
 
   leer(fecha: string): ProgresoDelDia | null {
     try {

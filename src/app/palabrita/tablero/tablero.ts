@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { MS_POR_FICHA } from '../palabrita.store';
 import { EstadoLetra, IntentoEvaluado } from '../reglas';
 
@@ -8,8 +8,9 @@ interface Casilla {
 }
 
 /**
- * La grilla de intentos: no usa inputs, solo muestra. Las letras llegan por el teclado
- * (físico o de la pantalla) y las maneja el store.
+ * La grilla de intentos: no usa inputs. Las letras llegan por el teclado (físico o de la
+ * pantalla) y las maneja el store; con un click se elige en qué casillero de la fila actual
+ * escribir (para anotarse letras donde quiera, sean correctas o no).
  */
 @Component({
   selector: 'app-tablero',
@@ -29,7 +30,11 @@ interface Casilla {
               class="casilla"
               role="gridcell"
               [class]="casilla.estado"
+              [class.editable]="f === filaActual() && editable()"
+              [class.elegida]="f === filaActual() && editable() && i === cursor()"
+              [attr.aria-selected]="f === filaActual() && editable() ? i === cursor() : null"
               [style.--demora]="i * MS_POR_FICHA + 'ms'"
+              (click)="f === filaActual() && editable() && elegir.emit(i)"
             >
               {{ casilla.letra }}
             </div>
@@ -70,6 +75,14 @@ interface Casilla {
       font-weight: 800;
       text-transform: uppercase;
       user-select: none;
+    }
+    .editable {
+      cursor: pointer;
+    }
+    /* El casillero donde cae la próxima letra. */
+    .elegida {
+      border-color: var(--casilla-escrita);
+      box-shadow: inset 0 -4px 0 var(--casilla-escrita);
     }
     .escrita {
       border-color: var(--casilla-escrita);
@@ -143,7 +156,14 @@ interface Casilla {
 })
 export class Tablero {
   readonly evaluados = input.required<readonly IntentoEvaluado[]>();
-  readonly actual = input.required<string>();
+  /** Casilleros de la fila actual ('' = vacío). */
+  readonly letras = input.required<readonly string[]>();
+  /** Casillero elegido de la fila actual. */
+  readonly cursor = input(0);
+  /** Si se puede elegir casillero (jugando y sin fila dándose vuelta). */
+  readonly editable = input(false);
+  /** Eligió un casillero de la fila actual con un click. */
+  readonly elegir = output<number>();
   readonly largo = input.required<number>();
   readonly intentos = input.required<number>();
   readonly revelando = input<number | null>(null);
@@ -161,7 +181,7 @@ export class Tablero {
       const evaluado = this.evaluados()[f];
       if (evaluado) return evaluado.map((l) => ({ letra: l.letra, estado: l.estado }));
       if (f === this.filaActual()) {
-        const letras = [...this.actual()];
+        const letras = this.letras();
         return Array.from({ length: largo }, (_, i) =>
           letras[i] ? { letra: letras[i], estado: 'escrita' as const } : vacia(),
         );

@@ -42,14 +42,15 @@ export class Palabrita {
     this.progreso.ocultarReglas(noVolverAVer);
   }
 
-  /** El teclado físico: letras, Enter y borrar (salvo con un diálogo abierto o un atajo). */
+  /** El teclado físico: letras, Enter, borrar y flechas (salvo con un diálogo abierto o un atajo). */
   protected alTeclear(ev: KeyboardEvent): void {
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
     if (document.querySelector('dialog[open]')) return;
     const destino = ev.target as HTMLElement | null;
     if (destino?.closest('input, textarea, [contenteditable="true"]')) return;
-    // Enter sobre un botón enfocado (una tecla de la pantalla) no tiene que volver a clickearlo.
-    if (ev.key === 'Enter' || ev.key === 'Backspace') ev.preventDefault();
+    // Enter sobre un botón enfocado (una tecla de la pantalla) no tiene que volver a clickearlo;
+    // las flechas mueven el casillero elegido, no la página.
+    if (['Enter', 'Backspace', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) ev.preventDefault();
     this.juego.tecla(ev.key);
   }
 

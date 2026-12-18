@@ -45,7 +45,10 @@
 
       <app-tablero
         [evaluados]="juego.evaluados()"
-        [actual]="juego.actual()"
+        [letras]="juego.letras()"
+        [cursor]="juego.cursor()"
+        [editable]="juego.estado() === 'jugando' && juego.revelando() === null"
+        (elegir)="juego.elegirCasillero($event)"
         [largo]="juego.largo()"
         [intentos]="juego.INTENTOS"
         [revelando]="juego.revelando()"

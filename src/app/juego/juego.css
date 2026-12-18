@@ -13,21 +13,28 @@ header {
   justify-content: space-between;
   margin-bottom: 4px;
 }
-/* Volver a la portada: redondo como el botón de la cuenta, del otro lado. */
-.inicio {
+.derecha {
+  display: flex;
+  gap: 8px;
+}
+/* Botones redondos de arriba (portada y reglas), como el de la cuenta. */
+.redondo {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--borde);
   background: var(--tarjeta);
   color: var(--texto);
+  font-size: 1.3rem;
+  font-weight: 800;
 }
-.inicio:hover {
+.redondo:hover {
   filter: brightness(1.15);
 }
-.inicio svg {
+.redondo svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -79,4 +86,13 @@ footer {
 }
 footer a {
   color: var(--suave);
+}
+
+/* Contenido del "¿Cómo se juega?" (lo proyecta este componente en el diálogo). */
+app-dialogo-reglas p {
+  margin: 0;
+}
+app-dialogo-reglas .aclaracion {
+  color: var(--suave);
+  font-size: 0.9rem;
 }

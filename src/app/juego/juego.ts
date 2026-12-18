@@ -1,6 +1,8 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, afterNextRender, computed, inject, linkedSignal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuUsuario } from '../core/auth/menu-usuario';
+import { DialogoReglas } from '../core/ui/dialogo-reglas';
+import { PROGRESO_DIARIO } from './progreso-diario';
 import { Mate } from '../core/marca/mate';
 import { ClipPlayerService } from '../core/audio/clip-player.service';
 import { Buscador } from './buscador/buscador';
@@ -31,6 +33,7 @@ import { SegundosPipe } from './segundos.pipe';
     Pestanas,
     RondaJugada,
     MenuUsuario,
+    DialogoReglas,
     SegundosPipe,
   ],
   providers: [PartidaStore],
@@ -64,6 +67,33 @@ export class Juego {
     const i = this.vista();
     return i === null ? null : (this.partida.resultados()[i] ?? null);
   });
+
+  private readonly progreso = inject(PROGRESO_DIARIO);
+
+  private readonly reglas = viewChild.required(DialogoReglas);
+
+  protected readonly rondasJugadas = computed(() => this.partida.resultados().length);
+  protected readonly botonReglas = computed(() => {
+    if (this.partida.estado() === 'fin') return 'Ver resultado';
+    return this.partida.empezada() ? 'Seguir jugando' : '¡Arrancar!';
+  });
+
+  constructor() {
+    // La partida arranca sola: mientras lee las reglas, detrás ya se carga el primer tema.
+    // (El audio no suena hasta que toque play.)
+    void this.partida.empezar();
+    afterNextRender(() => {
+      if (!this.progreso.reglasOcultas()) this.abrirReglas();
+    });
+  }
+
+  protected abrirReglas(): void {
+    this.reglas().abrir(this.progreso.reglasOcultas());
+  }
+
+  protected reglasCerradas(noVolverAVer: boolean): void {
+    this.progreso.ocultarReglas(noVolverAVer);
+  }
 
   protected verCancion(ronda: number | null): void {
     // Al irse a mirar otra canción, se pausa el fragmento que estaba sonando.

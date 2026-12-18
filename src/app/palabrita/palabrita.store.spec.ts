@@ -90,6 +90,41 @@ describe('PalabritaStore', () => {
     expect(store.actual()).toBe('AGENTE');
   });
 
+  it('deja elegir cualquier casillero de la fila y escribir ahí', async () => {
+    const { store } = crear();
+    await store.iniciar();
+    store.elegirCasillero(3);
+    store.tecla('n');
+    expect(store.letras()).toEqual(['', '', '', 'N', '', '']);
+    expect(store.cursor()).toBe(4);
+
+    // Con huecos no se puede mandar.
+    store.tecla('Enter');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.aviso()).toBe('Faltan letras');
+    expect(store.intentos()).toEqual([]);
+
+    // Pisa la letra anotada si escribe encima.
+    store.elegirCasillero(0);
+    for (const letra of 'AGEX') store.tecla(letra);
+    expect(store.letras()).toEqual(['A', 'G', 'E', 'X', '', '']);
+
+    // Borrar: el casillero elegido si tiene letra; si no, el de la izquierda.
+    store.tecla('ArrowLeft');
+    store.tecla('Backspace');
+    expect(store.letras()).toEqual(['A', 'G', 'E', '', '', '']);
+    expect(store.cursor()).toBe(3);
+    store.tecla('Backspace');
+    expect(store.letras()).toEqual(['A', 'G', '', '', '', '']);
+    expect(store.cursor()).toBe(2);
+
+    for (const letra of 'ENTE') store.tecla(letra);
+    store.tecla('Enter');
+    await vi.runAllTimersAsync();
+    expect(store.estado()).toBe('gano');
+    expect(store.letras()).toEqual(['', '', '', '', '', '']);
+  });
+
   it('al acertar gana, guarda la partida una vez y el teclado queda pintado', async () => {
     const { store, repo, progreso } = crear();
     await store.iniciar();
